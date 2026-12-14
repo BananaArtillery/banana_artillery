@@ -647,6 +647,26 @@
                         </div>
                     </div>
 
+                    <!-- 4b. Editable Player Names -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="inputP1Name" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ui-muted);">
+                                Player 1 Name
+                            </label>
+                            <input id="inputP1Name" type="text" maxlength="16" placeholder="Player 1" autocomplete="off"
+                                   class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold bg-black/35 border outline-none transition"
+                                   style="border-color: var(--ui-border); color: var(--ui-text);">
+                        </div>
+                        <div>
+                            <label id="labelP2Name" for="inputP2Name" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color: var(--ui-muted);">
+                                CPU Opponent Name
+                            </label>
+                            <input id="inputP2Name" type="text" maxlength="16" placeholder="CPU Kong" autocomplete="off"
+                                   class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold bg-black/35 border outline-none transition"
+                                   style="border-color: var(--ui-border); color: var(--ui-text);">
+                        </div>
+                    </div>
+
                     <!-- 5. Planet Gravity Presets -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
@@ -3643,6 +3663,11 @@
 
         // Desktop Keyboard Shortcuts (`Esc` = Menu, `ArrowUp/Down` = Angle, `ArrowLeft/Right` = Power, `Space`/`Enter` = Throw)
         window.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement ? document.activeElement.tagName : '';
+            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
+                return;
+            }
+
             const settingsOpen = !document.getElementById('settingsOverlay').classList.contains('hidden-sheet');
             const victoryOpen = !document.getElementById('victoryModal').classList.contains('hidden');
 
@@ -3734,13 +3759,108 @@
         });
 
         // 1P vs 2P Pass & Play Chips
+        const PLAYER_NAME_STORAGE_KEY = 'banana_artillery_player_names_v1';
+        const inputP1Name = document.getElementById('inputP1Name');
+        const inputP2Name = document.getElementById('inputP2Name');
+        const labelP2Name = document.getElementById('labelP2Name');
+
+        function getDefaultP2Name(mode = state.mode) {
+            return (mode === '1P') ? 'CPU Kong' : 'Player 2';
+        }
+
+        function sanitizePlayerName(rawValue, fallbackName) {
+            const cleaned = String(rawValue || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+            return cleaned || fallbackName;
+        }
+
+        function savePlayerNamesToStorage() {
+            try {
+                localStorage.setItem(PLAYER_NAME_STORAGE_KEY, JSON.stringify({
+                    p1Name: state.p1Name,
+                    p2Name1P: state.mode === '1P' ? state.p2Name : (loadSavedNames().p2Name1P || 'CPU Kong'),
+                    p2Name2P: state.mode === '2P' ? state.p2Name : (loadSavedNames().p2Name2P || 'Player 2')
+                }));
+            } catch (e) {}
+        }
+
+        function loadSavedNames() {
+            try {
+                const raw = localStorage.getItem(PLAYER_NAME_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function syncNameInputsFromState() {
+            if (!inputP1Name || !inputP2Name || !labelP2Name) return;
+            inputP1Name.value = state.p1Name;
+            inputP2Name.value = state.p2Name;
+            const defaultP2 = getDefaultP2Name(state.mode);
+            inputP2Name.placeholder = defaultP2;
+            labelP2Name.textContent = (state.mode === '1P') ? 'CPU Opponent Name' : 'Player 2 Name';
+        }
+
+        function handlePlayerNameChange(slot, finalizeDefault = false) {
+            const rawVal = (slot === 0) ? inputP1Name.value : inputP2Name.value;
+            const fallback = (slot === 0) ? 'Player 1' : getDefaultP2Name(state.mode);
+            const trimmed = String(rawVal || '').replace(/\s+/g, ' ').trimStart().slice(0, 16);
+
+            if (finalizeDefault) {
+                const finalName = sanitizePlayerName(rawVal, fallback);
+                if (slot === 0) {
+                    state.p1Name = finalName;
+                    inputP1Name.value = finalName;
+                } else {
+                    state.p2Name = finalName;
+                    inputP2Name.value = finalName;
+                }
+            } else {
+                const liveName = trimmed || fallback;
+                if (slot === 0) state.p1Name = liveName;
+                else state.p2Name = liveName;
+            }
+
+            savePlayerNamesToStorage();
+            syncHUDAndControls();
+            updateMenuSummary();
+        }
+
+        if (inputP1Name && inputP2Name) {
+            inputP1Name.addEventListener('input', () => handlePlayerNameChange(0, false));
+            inputP1Name.addEventListener('blur', () => handlePlayerNameChange(0, true));
+            inputP1Name.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handlePlayerNameChange(0, true);
+                    inputP1Name.blur();
+                }
+            });
+
+            inputP2Name.addEventListener('input', () => handlePlayerNameChange(1, false));
+            inputP2Name.addEventListener('blur', () => handlePlayerNameChange(1, true));
+            inputP2Name.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handlePlayerNameChange(1, true);
+                    inputP2Name.blur();
+                }
+            });
+        }
+
         document.querySelectorAll('#modeChips .chip-option').forEach(btn => {
             btn.addEventListener('click', () => {
                 audio.playTick();
                 const nextMode = btn.dataset.mode;
                 if (state.mode !== nextMode) {
+                    const saved = loadSavedNames();
                     state.mode = nextMode;
-                    state.p2Name = (nextMode === '1P') ? 'CPU Kong' : 'Player 2';
+                    state.p2Name = (nextMode === '1P')
+                        ? sanitizePlayerName(saved.p2Name1P, 'CPU Kong')
+                        : sanitizePlayerName(saved.p2Name2P, 'Player 2');
+                    syncNameInputsFromState();
                     document.getElementById('aiDiffContainer').style.opacity = (nextMode === '1P') ? '1' : '0.4';
                     document.querySelectorAll('#modeChips .chip-option').forEach(b => {
                         b.classList.toggle('selected', b.dataset.mode === nextMode);
@@ -3946,6 +4066,15 @@
 
         // --- 13. INITIALIZE MOBILE-FIRST ENGINE ON MAIN MENU ---
         window.onload = function () {
+            const savedNames = loadSavedNames();
+            if (savedNames.p1Name) {
+                state.p1Name = sanitizePlayerName(savedNames.p1Name, 'Player 1');
+            }
+            state.p2Name = sanitizePlayerName(
+                state.mode === '1P' ? savedNames.p2Name1P : savedNames.p2Name2P,
+                getDefaultP2Name(state.mode)
+            );
+            syncNameInputsFromState();
             initAtmosphericProps();
             applyColorTemplate('sunset');
             syncFestiveUI();
