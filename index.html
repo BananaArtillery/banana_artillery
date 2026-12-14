@@ -1,0 +1,3959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Banana Artillery">
+    <meta name="theme-color" content="#130d1e" id="metaThemeColor">
+    <title>Banana Artillery</title>
+    <!-- Load Tailwind CSS for responsive layout & glassmorphic mobile HUD -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Playful Title Fonts (Luckiest Guy & Fredoka) + Chakra Petch, Inter & VT323 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&family=Luckiest+Guy&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ui-bg: #120d1d;
+            --ui-bg-accent: #1e152f;
+            --ui-surface: rgba(24, 17, 38, 0.84);
+            --ui-surface-solid: #211832;
+            --ui-border: rgba(251, 146, 60, 0.34);
+            --ui-accent: #f59e0b;
+            --ui-accent-hover: #fbbf24;
+            --ui-accent-text: #181004;
+            --ui-text: #f8fafc;
+            --ui-muted: #cbd5e1;
+            --ui-badge: rgba(245, 158, 11, 0.18);
+            --ui-glow: rgba(245, 158, 11, 0.38);
+            --font-display: 'Chakra Petch', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --sat: env(safe-area-inset-top, 0px);
+            --sab: env(safe-area-inset-bottom, 0px);
+            --sal: env(safe-area-inset-left, 0px);
+            --sar: env(safe-area-inset-right, 0px);
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        input[type="text"], input[type="number"] {
+            -webkit-user-select: auto;
+            user-select: auto;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+            background-color: var(--ui-bg);
+            color: var(--ui-text);
+            font-family: var(--font-body);
+        }
+
+        .display-font {
+            font-family: var(--font-display);
+        }
+
+        /* Playful Cartoon Arcade Title Styling */
+        .playful-title {
+            font-family: 'Luckiest Guy', 'Fredoka', cursive, sans-serif;
+            letter-spacing: 0.045em;
+            line-height: 1.06;
+            color: var(--ui-accent);
+            -webkit-text-stroke: 2px rgba(14, 8, 26, 0.82);
+            paint-order: stroke fill;
+            text-shadow:
+                0 3px 0 rgba(0, 0, 0, 0.48),
+                0 6px 0 rgba(10, 5, 20, 0.58),
+                0 10px 24px var(--ui-glow);
+            animation: playfulBob 3.2s ease-in-out infinite;
+        }
+
+        .playful-btn-font {
+            font-family: 'Fredoka', var(--font-display), sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        @keyframes playfulBob {
+            0%, 100% {
+                transform: rotate(-1.4deg) translateY(0px) scale(1);
+            }
+            50% {
+                transform: rotate(1.1deg) translateY(-3px) scale(1.02);
+            }
+        }
+
+        .glass-panel {
+            background: var(--ui-surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--ui-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48);
+        }
+
+        #stageContainer {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        #gameCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        #gameCanvas.pixelated-canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* Tactile Mobile Buttons (40px-44px+ target) */
+        .btn-touch {
+            min-height: 42px;
+            min-width: 42px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--ui-text);
+            border: 1px solid var(--ui-border);
+            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-touch:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--ui-accent);
+        }
+
+        .btn-touch:active:not(:disabled) {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-touch:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-throw {
+            min-height: 50px;
+            background: var(--ui-accent);
+            color: var(--ui-accent-text);
+            font-family: var(--font-display);
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            box-shadow: 0 6px 20px var(--ui-glow);
+            transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-throw:hover:not(:disabled) {
+            background: var(--ui-accent-hover);
+        }
+
+        .btn-throw:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn-throw:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* Active Player Badge Glow */
+        .player-pill {
+            background: rgba(10, 12, 22, 0.68);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .player-pill.active-turn {
+            border-color: var(--ui-accent);
+            box-shadow: 0 0 16px var(--ui-glow);
+        }
+
+        /* Fat Thumb-Friendly Range Sliders */
+        input[type="range"].mobile-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.18);
+            outline: none;
+            touch-action: pan-x;
+        }
+
+        input[type="range"].mobile-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--ui-accent);
+            border: 2.5px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 12px var(--ui-glow);
+        }
+
+        input[type="range"].mobile-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--ui-accent);
+            border: 2.5px solid #ffffff;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 0 12px var(--ui-glow);
+        }
+
+        /* Safe-area aware Top Bar & Bottom Deck */
+        #topHudBar {
+            padding-top: calc(var(--sat) + 8px);
+            padding-left: calc(var(--sal) + 8px);
+            padding-right: calc(var(--sar) + 8px);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+
+        #bottomDeckWrapper {
+            padding-bottom: calc(var(--sab) + 10px);
+            padding-left: calc(var(--sal) + 10px);
+            padding-right: calc(var(--sar) + 10px);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+
+        /* Hide Gameplay HUD cleanly while on Main Menu */
+        #topHudBar.hud-hidden {
+            opacity: 0;
+            pointer-events: none !important;
+            transform: translateY(-14px);
+        }
+
+        #bottomDeckWrapper.hud-hidden {
+            opacity: 0;
+            pointer-events: none !important;
+            transform: translateY(18px);
+        }
+
+        #topHudBar.hud-hidden *,
+        #bottomDeckWrapper.hud-hidden * {
+            pointer-events: none !important;
+        }
+
+        /* Main Menu Overlay Transitions */
+        #mainMenuOverlay {
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        #mainMenuOverlay.menu-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #mainMenuCard {
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #mainMenuOverlay.menu-hidden #mainMenuCard {
+            transform: scale(0.95) translateY(14px);
+        }
+
+        /* Landscape Mobile Low-Profile Split Corner HUD (`max-height: 520px` and landscape) */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #topHudBar {
+                padding-top: calc(var(--sat) + 4px);
+            }
+            #bottomDeckCard {
+                background: transparent !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                max-width: none !important;
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: flex-end !important;
+                justify-content: space-between !important;
+                gap: 12px !important;
+                pointer-events: none;
+            }
+            #slidersCluster {
+                pointer-events: auto;
+                background: var(--ui-surface);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid var(--ui-border);
+                border-radius: 16px;
+                padding: 6px 10px;
+                width: min(370px, 60vw);
+                gap: 4px !important;
+            }
+            #throwCluster {
+                pointer-events: auto;
+                background: var(--ui-surface);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid var(--ui-border);
+                border-radius: 16px;
+                padding: 6px;
+                width: auto !important;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+            .btn-touch {
+                min-height: 36px;
+                min-width: 36px;
+            }
+            .btn-throw {
+                min-height: 44px;
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+            .landscape-compact-hide {
+                display: none !important;
+            }
+        }
+
+        /* Slide-Up Settings Drawer */
+        #settingsSheet {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            padding-bottom: calc(var(--sab) + 16px);
+            max-height: 88dvh;
+            touch-action: pan-y;
+        }
+        #settingsOverlay.hidden-sheet #settingsSheet {
+            transform: translateY(105%);
+        }
+        #settingsOverlay.hidden-sheet {
+            pointer-events: none;
+            opacity: 0;
+        }
+        #settingsOverlay {
+            transition: opacity 0.22s ease;
+        }
+
+        .chip-option {
+            border: 1px solid var(--ui-border);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--ui-text);
+            transition: all 0.15s ease;
+            touch-action: manipulation;
+        }
+        .chip-option.selected {
+            background: var(--ui-accent);
+            color: var(--ui-accent-text);
+            border-color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--ui-glow);
+        }
+
+        /* Festive Toggle Active Glow */
+        .festive-active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+            color: #ffffff !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.55) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stageContainer">
+        <!-- Full-Viewport Scalable HiDPI Game Canvas (Zero Black Bars) -->
+        <canvas id="gameCanvas" tabindex="0" aria-label="Banana Artillery Scalable Touchscreen Canvas"></canvas>
+
+        <!-- TOP FLOATING SAFE-AREA HUD BAR -->
+        <header id="topHudBar" class="hud-hidden pointer-events-none absolute top-0 inset-x-0 z-20 flex items-center justify-between gap-1 sm:gap-3">
+            <!-- Player 1 Score & Angle/Power Pill -->
+            <div id="hudCardP1" class="pointer-events-auto player-pill active-turn rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full shrink-0" id="p1Dot" style="background: var(--ui-accent);"></span>
+                        <span id="hudP1Name" class="display-font font-bold text-xs sm:text-sm truncate max-w-[54px] sm:max-w-[120px]">P1</span>
+                    </div>
+                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate">
+                        <span id="hudP1Shot">45° • 75</span>
+                    </div>
+                </div>
+                <span id="hudP1Score" class="display-font font-bold text-sm sm:text-lg px-1.5 sm:px-2 py-0.5 rounded-lg bg-black/45 shrink-0" style="color: var(--ui-accent);">0</span>
+            </div>
+
+            <!-- Center Compact Wind Vector + Quick Camera, Menu & Settings Pills -->
+            <div class="pointer-events-auto flex items-center gap-1 sm:gap-2 shrink-0">
+                <!-- Live Wind Pill -->
+                <div class="glass-panel rounded-full px-2 py-1.5 sm:px-3.5 flex items-center gap-1 sm:gap-1.5 text-xs font-semibold" title="Current Wind Speed & Direction">
+                    <span id="windArrowIcon" class="font-bold text-sm leading-none" style="color: var(--ui-accent);">→</span>
+                    <span id="windHudText" class="font-mono text-[10px] sm:text-xs whitespace-nowrap">0 mph</span>
+                </div>
+
+                <!-- Camera Mode Toggle (Overview Fit vs Action Follow Zoom) -->
+                <button id="btnCamToggle" type="button" class="btn-touch glass-panel rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold flex items-center gap-1" title="Toggle Overview Fit vs Action Follow Zoom Camera">
+                    <span>🎥</span>
+                    <span id="camModeLabel" class="hidden sm:inline">Fit</span>
+                </button>
+
+                <!-- Return to Main Menu Button -->
+                <button id="btnReturnMenu" type="button" class="btn-touch glass-panel rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-bold flex items-center justify-center gap-1" title="Return to Main Menu (Esc)" aria-label="Return to Main Menu">
+                    <span>☰</span>
+                    <span class="hidden sm:inline">Menu</span>
+                </button>
+
+                <!-- Settings Drawer Button -->
+                <button id="btnOpenSettings" type="button" class="btn-touch glass-panel rounded-full w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-base" aria-label="Open Game Settings">
+                    ⚙️
+                </button>
+            </div>
+
+            <!-- Player 2 / CPU Score & Angle/Power Pill -->
+            <div id="hudCardP2" class="pointer-events-auto player-pill rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span id="hudP2Score" class="display-font font-bold text-sm sm:text-lg px-1.5 sm:px-2 py-0.5 rounded-lg bg-black/45 shrink-0" style="color: var(--ui-accent);">0</span>
+                <div class="min-w-0 text-right">
+                    <div class="flex items-center justify-end gap-1">
+                        <span id="hudP2Name" class="display-font font-bold text-xs sm:text-sm truncate max-w-[54px] sm:max-w-[120px]">CPU</span>
+                        <span class="w-2 h-2 rounded-full shrink-0 opacity-40" id="p2Dot" style="background: var(--ui-accent);"></span>
+                    </div>
+                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate">
+                        <span id="hudP2Shot">-- • --</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PASS & PLAY / STATUS FLOATING TOAST -->
+        <div id="turnToast" class="pointer-events-none absolute top-20 left-1/2 -translate-x-1/2 z-20 transition-all duration-300 opacity-0 -translate-y-2">
+            <div class="glass-panel rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold display-font tracking-wide flex items-center gap-2"
+                 style="border-color: var(--ui-accent); color: var(--ui-accent);">
+                <span id="turnToastText">PLAYER 1'S TURN — DRAG TO AIM</span>
+            </div>
+        </div>
+
+        <!-- ADAPTIVE BOTTOM THUMB DECK (Portrait Card / Landscape Split Floating Corners) -->
+        <section id="bottomDeckWrapper" class="hud-hidden pointer-events-none absolute bottom-0 inset-x-0 z-20 flex justify-center">
+            <div id="bottomDeckCard" class="pointer-events-auto glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4">
+
+                <!-- Angle & Velocity Touch Sliders + 44px Micro-Steppers -->
+                <div id="slidersCluster" class="flex-1 flex flex-col gap-2">
+                    <!-- Angle Row -->
+                    <div class="flex items-center gap-2">
+                        <div class="w-16 sm:w-20 flex flex-col leading-tight shrink-0">
+                            <span class="text-[10px] uppercase tracking-wider font-semibold opacity-75">Angle</span>
+                            <span id="lblAngleVal" class="display-font font-bold text-sm sm:text-base" style="color: var(--ui-accent);">45°</span>
+                        </div>
+                        <button type="button" data-target="angle" data-step="-1" class="step-btn btn-touch rounded-xl font-bold text-lg flex items-center justify-center shrink-0" aria-label="Decrease Angle">−</button>
+                        <input id="sliderAngle" type="range" min="0" max="180" step="1" value="45" class="mobile-slider flex-1" aria-label="Launch Angle">
+                        <button type="button" data-target="angle" data-step="1" class="step-btn btn-touch rounded-xl font-bold text-lg flex items-center justify-center shrink-0" aria-label="Increase Angle">+</button>
+                    </div>
+
+                    <!-- Power / Velocity Row -->
+                    <div class="flex items-center gap-2">
+                        <div class="w-16 sm:w-20 flex flex-col leading-tight shrink-0">
+                            <span class="text-[10px] uppercase tracking-wider font-semibold opacity-75">Power</span>
+                            <span id="lblVelVal" class="display-font font-bold text-sm sm:text-base" style="color: var(--ui-accent);">75</span>
+                        </div>
+                        <button type="button" data-target="velocity" data-step="-1" class="step-btn btn-touch rounded-xl font-bold text-lg flex items-center justify-center shrink-0" aria-label="Decrease Power">−</button>
+                        <input id="sliderVelocity" type="range" min="5" max="200" step="1" value="75" class="mobile-slider flex-1" aria-label="Launch Power">
+                        <button type="button" data-target="velocity" data-step="1" class="step-btn btn-touch rounded-xl font-bold text-lg flex items-center justify-center shrink-0" aria-label="Increase Power">+</button>
+                    </div>
+                </div>
+
+                <!-- Primary Thumb Action Button Cluster -->
+                <div id="throwCluster" class="flex sm:flex-col items-center gap-2 sm:w-40 shrink-0">
+                    <button id="btnThrow" type="button" class="btn-throw rounded-xl px-5 py-2.5 w-full text-base sm:text-lg tracking-wider flex items-center justify-center gap-1.5">
+                        <span>THROW</span>
+                        <span id="throwProjEmoji">🍌</span>
+                    </button>
+                    <div id="hintSubtext" class="landscape-compact-hide hidden sm:block text-[10px] text-center opacity-75 leading-tight">
+                        Drag near gorilla or use sliders
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN MENU OVERLAY -->
+        <div id="mainMenuOverlay" class="fixed inset-0 z-30 bg-black/45 backdrop-blur-[3px] flex flex-col items-center justify-between p-4"
+             style="padding-top: calc(var(--sat) + 16px); padding-bottom: calc(var(--sab) + 14px);">
+            <!-- Top spacer keeps the menu card centered while preventing overlap with the footer on landscape phones -->
+            <div class="h-5 shrink-0" aria-hidden="true"></div>
+
+            <div id="mainMenuCard" class="glass-panel rounded-3xl w-full max-w-md p-6 sm:p-8 text-center border-2 max-h-[82dvh] overflow-y-auto my-auto"
+                 style="background: var(--ui-surface); border-color: var(--ui-accent);">
+                <div id="menuHeroEmoji" class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-3 text-4xl shadow-lg border"
+                     style="background: rgba(0, 0, 0, 0.35); border-color: var(--ui-border);">
+                    🍌
+                </div>
+
+                <h1 class="playful-title text-4xl sm:text-5xl mb-5">
+                    Banana Artillery
+                </h1>
+
+                <!-- Active Match Rules Badge -->
+                <div id="menuConfigSummary" class="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold mb-6 border"
+                     style="background: rgba(0, 0, 0, 0.32); border-color: var(--ui-border); color: var(--ui-muted);">
+                    🤖 1P vs CPU (Normal) • 🌅 Sunset • 🏆 First to 3
+                </div>
+
+                <!-- Main Menu Options -->
+                <div class="flex flex-col gap-3">
+                    <button id="btnMenuResume" type="button" class="hidden btn-touch rounded-2xl w-full py-3 px-4 text-base sm:text-lg playful-btn-font font-bold flex items-center justify-center gap-2"
+                            style="border-color: var(--ui-accent);">
+                        <span>▶️</span>
+                        <span id="btnMenuResumeLabel">RESUME GAME</span>
+                    </button>
+
+                    <button id="btnMenuNewGame" type="button" class="btn-throw rounded-2xl w-full py-3.5 px-4 text-lg sm:text-xl playful-btn-font font-bold flex items-center justify-center gap-2">
+                        <span id="menuNewGameEmoji">🍌</span>
+                        <span>NEW GAME</span>
+                    </button>
+
+                    <button id="btnMenuSettings" type="button" class="btn-touch rounded-2xl w-full py-3 px-4 text-base sm:text-lg playful-btn-font font-bold flex items-center justify-center gap-2">
+                        <span>⚙️</span>
+                        <span>SETTINGS</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom-Center Clickable Copyright, About & Contact Pill -->
+            <footer class="shrink-0 mt-2">
+                <button id="btnOpenAbout" type="button"
+                        class="btn-touch min-h-[36px] px-4 py-1.5 rounded-full bg-black/45 hover:bg-black/65 border border-white/15 text-center text-xs font-semibold tracking-wider flex items-center gap-2 cursor-pointer"
+                        style="color: var(--ui-text); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);"
+                        aria-label="Open About, Copyright Disclaimer, and Contact Information">
+                    <span>&copy; 2026 Deon Harris</span>
+                    <span class="opacity-40">&bull;</span>
+                    <span class="underline decoration-dotted underline-offset-2" style="color: var(--ui-accent);">About &amp; Contact</span>
+                </button>
+            </footer>
+        </div>
+
+        <!-- SLIDE-UP MOBILE SETTINGS DRAWER / SHEET -->
+        <div id="settingsOverlay" class="hidden-sheet fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center">
+            <div id="settingsSheet" class="glass-panel w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 overflow-y-auto border-t-2 sm:border-2"
+                 style="background: var(--ui-surface-solid); border-color: var(--ui-accent);">
+
+                <!-- Grab Handle + Header -->
+                <div class="w-12 h-1.5 rounded-full bg-white/25 mx-auto mb-3 sm:hidden"></div>
+                <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--ui-border);">
+                    <div>
+                        <h2 id="sheetTitle" class="display-font font-bold text-lg sm:text-xl tracking-wide" style="color: var(--ui-accent);">
+                            GAME SETTINGS
+                        </h2>
+                        <p class="text-xs opacity-75">Changes apply live without losing active craters</p>
+                    </div>
+                    <button id="btnCloseSettings" type="button" class="btn-touch rounded-full w-11 h-11 flex items-center justify-center font-bold text-base">✕</button>
+                </div>
+
+                <div class="space-y-4 text-sm">
+                    <!-- 1. Festive Mode Banner Toggle (Santa Hats & Candy Canes) -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
+                            Seasonal Special
+                        </label>
+                        <button id="btnToggleFestive" type="button" class="chip-option w-full rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-between">
+                            <span class="flex items-center gap-2">
+                                <span class="text-base">🎅</span>
+                                <span>Festive Mode (Santa Hats &amp; Candy Canes)</span>
+                            </span>
+                            <span id="festiveStatusBadge" class="font-bold uppercase px-2 py-0.5 rounded-md bg-black/30 text-[11px]">OFF</span>
+                        </button>
+                    </div>
+
+                    <!-- 2. 5 Live Color Templates -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
+                            Live Color Template
+                        </label>
+                        <div id="themeChips" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <button type="button" data-theme="sunset" class="chip-option selected rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
+                                <span>🌅</span><span>Sunset</span>
+                            </button>
+                            <button type="button" data-theme="synthwave" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
+                                <span>🌆</span><span>Synthwave</span>
+                            </button>
+                            <button type="button" data-theme="nordic" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
+                                <span>🏔️</span><span>Nordic Day</span>
+                            </button>
+                            <button type="button" data-theme="retro16" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
+                                <span>🕹️</span><span>Retro 16-Bit</span>
+                            </button>
+                            <button type="button" data-theme="ega1991" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2 col-span-2 sm:col-span-1">
+                                <span>💾</span><span>1991 EGA</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Touch Firing Mode -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
+                            Touch Aim &amp; Fire Style
+                        </label>
+                        <div id="touchModeChips" class="grid grid-cols-2 gap-2">
+                            <button type="button" data-touchmode="precision" class="chip-option selected rounded-xl px-3 py-2.5 text-xs font-semibold">
+                                🎯 Precision + Tap Throw
+                            </button>
+                            <button type="button" data-touchmode="release" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold">
+                                🏹 Slingshot Release-to-Fire
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Game Mode & AI Difficulty -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
+                                Players
+                            </label>
+                            <div id="modeChips" class="grid grid-cols-2 gap-2">
+                                <button type="button" data-mode="1P" class="chip-option selected rounded-xl px-2.5 py-2.5 text-xs font-semibold">
+                                    🤖 1P vs CPU
+                                </button>
+                                <button type="button" data-mode="2P" class="chip-option rounded-xl px-2.5 py-2.5 text-xs font-semibold">
+                                    👥 2P Pass &amp; Play
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="aiDiffContainer">
+                            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
+                                CPU Difficulty
+                            </label>
+                            <div id="diffChips" class="grid grid-cols-3 gap-1.5">
+                                <button type="button" data-diff="easy" class="chip-option rounded-xl py-2.5 text-xs font-semibold">Easy</button>
+                                <button type="button" data-diff="normal" class="chip-option selected rounded-xl py-2.5 text-xs font-semibold">Normal</button>
+                                <button type="button" data-diff="hard" class="chip-option rounded-xl py-2.5 text-xs font-semibold">Hard</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Planet Gravity Presets -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
+                            Planet Gravity
+                        </label>
+                        <div id="gravityChips" class="grid grid-cols-4 gap-2">
+                            <button type="button" data-grav="9.8" class="chip-option selected rounded-xl py-2 text-xs font-semibold">🌍 Earth<br><span class="opacity-75 text-[10px]">9.8</span></button>
+                            <button type="button" data-grav="1.6" class="chip-option rounded-xl py-2 text-xs font-semibold">🌙 Moon<br><span class="opacity-75 text-[10px]">1.6</span></button>
+                            <button type="button" data-grav="3.7" class="chip-option rounded-xl py-2 text-xs font-semibold">🔴 Mars<br><span class="opacity-75 text-[10px]">3.7</span></button>
+                            <button type="button" data-grav="24.8" class="chip-option rounded-xl py-2 text-xs font-semibold">🪐 Jupiter<br><span class="opacity-75 text-[10px]">24.8</span></button>
+                        </div>
+                    </div>
+
+                    <!-- 6. Quick Feature Toggles (Aim Arc, Audio FX, Fullscreen, Points) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                        <button id="btnToggleAimArc" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
+                            Aim Arc: ON
+                        </button>
+                        <button id="btnToggleSound" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
+                            🔊 FX: ON
+                        </button>
+                        <button id="btnCyclePoints" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
+                            🏆 First to 3
+                        </button>
+                        <button id="btnFullscreen" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
+                            ⛶ Fullscreen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sheet Footer Actions (In-Game) -->
+                <div id="settingsFooterInGame" class="mt-5 pt-3 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--ui-border);">
+                    <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                        <button id="btnSettingsMainMenu" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold" style="border-color: var(--ui-accent);">
+                            🏠 Menu
+                        </button>
+                        <button id="btnNewCity" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold">
+                            🏙️ New City
+                        </button>
+                        <button id="btnResetMatch" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold">
+                            ↻ Reset
+                        </button>
+                    </div>
+                    <button id="btnResumeGame" type="button" class="btn-throw rounded-xl px-5 py-2.5 text-sm tracking-wide">
+                        RESUME ↵
+                    </button>
+                </div>
+
+                <!-- Sheet Footer Actions (When Opened from Main Menu) -->
+                <div id="settingsFooterMenu" class="hidden mt-5 pt-3 border-t flex items-center justify-between gap-2.5" style="border-color: var(--ui-border);">
+                    <button id="btnMenuRerollSkyline" type="button" class="btn-touch rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold">
+                        🏙️ Reroll Skyline
+                    </button>
+                    <button id="btnDoneToMenu" type="button" class="btn-throw rounded-xl px-6 py-2.5 text-sm tracking-wide">
+                        BACK TO MENU ↵
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAMPION VICTORY MODAL OVERLAY -->
+        <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="glass-panel rounded-3xl w-full max-w-sm p-6 text-center border-2"
+                 style="background: var(--ui-surface-solid); border-color: var(--ui-accent);">
+                <div class="text-5xl mb-2">🏆</div>
+                <h2 id="victoryTitle" class="display-font font-bold text-2xl tracking-wide mb-1" style="color: var(--ui-accent);">
+                    PLAYER 1 WINS!
+                </h2>
+                <p id="victoryScoreLine" class="text-sm opacity-85 mb-5 font-medium">
+                    Final Match Score: 3 – 1
+                </p>
+                <div class="flex flex-col gap-2.5">
+                    <button id="btnPlayAgain" type="button" class="btn-throw rounded-2xl w-full py-3 text-base tracking-wider flex items-center justify-center gap-2">
+                        <span id="victoryProjEmoji">🍌</span>
+                        <span>PLAY AGAIN</span>
+                    </button>
+                    <button id="btnVictoryMainMenu" type="button" class="btn-touch rounded-2xl w-full py-2.5 text-sm font-bold display-font tracking-wider">
+                        🏠 MAIN MENU
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT, COPYRIGHT DISCLAIMER & CONTACT POP-OUT MODAL -->
+        <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+             style="padding-top: calc(var(--sat) + 16px); padding-bottom: calc(var(--sab) + 16px);">
+            <div id="aboutCard" class="glass-panel rounded-3xl w-full max-w-md p-5 sm:p-6 border-2 max-h-[85dvh] overflow-y-auto text-left"
+                 style="background: var(--ui-surface-solid); border-color: var(--ui-accent); touch-action: pan-y;">
+
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b" style="border-color: var(--ui-border);">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div id="aboutHeroEmoji" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0 border"
+                             style="background: rgba(0, 0, 0, 0.35); border-color: var(--ui-border);">
+                            🍌
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="display-font font-bold text-lg sm:text-xl tracking-wide truncate" style="color: var(--ui-accent);">
+                                BANANA ARTILLERY
+                            </h2>
+                            <p class="text-xs opacity-75">Version 1.0 &bull; &copy; 2026 Deon Harris</p>
+                        </div>
+                    </div>
+                    <button id="btnCloseAbout" type="button" class="btn-touch rounded-full w-10 h-10 flex items-center justify-center font-bold text-base shrink-0" aria-label="Close About Window">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- Body Copy: About, Legal Disclaimer & Privacy -->
+                <div class="space-y-3.5 text-xs sm:text-sm leading-relaxed">
+                    <div class="rounded-2xl p-3.5 border" style="background: rgba(0, 0, 0, 0.25); border-color: var(--ui-border);">
+                        <h3 class="display-font font-bold text-xs uppercase tracking-wider mb-1" style="color: var(--ui-muted);">
+                            About the Game
+                        </h3>
+                        <p class="opacity-90">
+                            Published by <strong>Deon Harris</strong>. Take aim across destructible city skylines, factor in wind and planetary gravity, switch live visual themes mid-match, or toggle Festive Mode for rooftop candy-cane battles.
+                        </p>
+                    </div>
+
+                    <div class="rounded-2xl p-3.5 border" style="background: rgba(0, 0, 0, 0.25); border-color: var(--ui-border);">
+                        <h3 class="display-font font-bold text-xs uppercase tracking-wider mb-1" style="color: var(--ui-muted);">
+                            Copyright &amp; Disclaimer
+                        </h3>
+                        <p class="opacity-85 text-xs leading-relaxed mb-2">
+                            <strong>&copy; 2026 Deon Harris. All rights reserved.</strong> <em>Banana Artillery</em> is an independently created game built from scratch with original code, procedural graphics, and synthesized Web Audio. Inspired by classic early-1990s artillery games; not affiliated with, endorsed by, or sponsored by Microsoft Corporation.
+                        </p>
+                        <p class="opacity-85 text-xs leading-relaxed">
+                            <strong>Privacy:</strong> This game runs 100% locally on your device and collects no personal data, analytics, or tracking cookies.
+                        </p>
+                    </div>
+
+                    <!-- Contact Section -->
+                    <div class="rounded-2xl p-3.5 border" style="background: rgba(0, 0, 0, 0.25); border-color: var(--ui-border);">
+                        <h3 class="display-font font-bold text-xs uppercase tracking-wider mb-1" style="color: var(--ui-muted);">
+                            Contact &amp; Feedback
+                        </h3>
+                        <p class="opacity-85 text-xs mb-2.5">
+                            Have feedback, spotted a bug, or want to get in touch?
+                        </p>
+                        <div id="aboutEmailText" class="font-mono text-xs px-3 py-2 rounded-xl bg-black/40 border border-white/10 mb-2.5 text-center truncate"
+                             style="-webkit-user-select: text; user-select: text; color: var(--ui-accent);">
+                            stuurdeonmail@gmail.com
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a id="aboutMailtoLink" href="mailto:stuurdeonmail@gmail.com?subject=Banana%20Artillery%20Feedback"
+                               class="btn-throw min-h-[42px] rounded-xl px-3 py-2 text-xs sm:text-sm tracking-wide flex items-center justify-center gap-1.5 no-underline">
+                                <span>✉️</span>
+                                <span>SEND EMAIL</span>
+                            </a>
+                            <button id="btnCopyEmail" type="button"
+                                    class="btn-touch min-h-[42px] rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5">
+                                <span>📋</span>
+                                <span id="copyEmailLabel">Copy Email</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <button id="btnDismissAbout" type="button" class="btn-touch rounded-2xl w-full py-2.5 mt-4 text-xs sm:text-sm font-bold display-font tracking-wider">
+                    CLOSE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * BANANA ARTILLERY — MOBILE & DESKTOP EDITION (iOS / ANDROID / WINDOWS 11)
+         * ============================================================================
+         * - Built directly on the first Remastered engine (gorillas_remastered_2.html)
+         * - Playful Main Menu ("New Game", "Settings", contextual "Resume Game") + Return to Menu
+         * - Festive Mode toggle: Gorilla Santa Hats & Spinning Peppermint Candy Canes
+         * - Scalable HiDPI Viewport, 5 Live Color Templates, Direct Touch Drag-to-Aim
+         */
+
+        // --- 0. DYNAMIC PWA ICON & INLINE MANIFEST FOR iOS / ANDROID HOME SCREEN ---
+        (function injectMobilePWAAssets() {
+            try {
+                const iconCanvas = document.createElement('canvas');
+                iconCanvas.width = 192;
+                iconCanvas.height = 192;
+                const ictx = iconCanvas.getContext('2d');
+
+                // Sunset icon background
+                const g = ictx.createLinearGradient(0, 0, 0, 192);
+                g.addColorStop(0, '#171238');
+                g.addColorStop(0.55, '#9c3d54');
+                g.addColorStop(1, '#f59e0b');
+                ictx.fillStyle = g;
+                ictx.fillRect(0, 0, 192, 192);
+
+                // Skyline silhouettes
+                ictx.fillStyle = '#1e1633';
+                ictx.fillRect(14, 96, 42, 96);
+                ictx.fillRect(62, 72, 54, 120);
+                ictx.fillRect(122, 86, 56, 106);
+
+                // Glowing banana crescent
+                ictx.fillStyle = '#fde047';
+                ictx.beginPath();
+                ictx.arc(96, 76, 36, -Math.PI * 0.15, Math.PI * 0.85, false);
+                ictx.quadraticCurveTo(96, 84, 96 + 36 * Math.cos(-Math.PI * 0.15), 76 + 36 * Math.sin(-Math.PI * 0.15));
+                ictx.fill();
+
+                const iconDataUrl = iconCanvas.toDataURL('image/png');
+
+                const appleTouch = document.createElement('link');
+                appleTouch.rel = 'apple-touch-icon';
+                appleTouch.href = iconDataUrl;
+                document.head.appendChild(appleTouch);
+
+                const favIcon = document.createElement('link');
+                favIcon.rel = 'icon';
+                favIcon.href = iconDataUrl;
+                document.head.appendChild(favIcon);
+
+                const manifest = {
+                    name: 'Banana Artillery',
+                    short_name: 'Banana Artillery',
+                    description: 'Banana Artillery Classic Arcade Game',
+                    display: 'standalone',
+                    orientation: 'any',
+                    background_color: '#130d1e',
+                    theme_color: '#130d1e',
+                    icons: [{ src: iconDataUrl, sizes: '192x192', type: 'image/png' }]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(manifestBlob);
+                document.head.appendChild(manifestLink);
+            } catch (e) {}
+        })();
+
+        // Logical World Battlefield Constants (960x540 core world space)
+        const WORLD_W = 960;
+        const WORLD_H = 540;
+        const SKYLINE_BOTTOM = 508;
+
+        // --- 1. FIVE LIVE COLOR TEMPLATES ---
+        const COLOR_TEMPLATES = {
+            sunset: {
+                id: 'sunset',
+                name: 'Sunset',
+                isRetroEGA: false,
+                skyType: 'sunset',
+                themeHex: '#130d1e',
+                ui: {
+                    '--ui-bg': '#130d1e',
+                    '--ui-bg-accent': '#261738',
+                    '--ui-surface': 'rgba(28, 19, 44, 0.84)',
+                    '--ui-surface-solid': '#221734',
+                    '--ui-border': 'rgba(251, 146, 60, 0.36)',
+                    '--ui-accent': '#f59e0b',
+                    '--ui-accent-hover': '#fbbf24',
+                    '--ui-accent-text': '#1c1004',
+                    '--ui-text': '#fff7ed',
+                    '--ui-muted': '#fed7aa',
+                    '--ui-badge': 'rgba(245, 158, 11, 0.18)',
+                    '--ui-glow': 'rgba(245, 158, 11, 0.36)',
+                    '--font-display': "'Chakra Petch', sans-serif"
+                },
+                skyStops: [
+                    { pos: 0.00, color: '#120e2e' },
+                    { pos: 0.38, color: '#3b2054' },
+                    { pos: 0.72, color: '#9c3d54' },
+                    { pos: 1.00, color: '#f2994a' }
+                ],
+                parallaxFar: 'rgba(29, 17, 48, 0.72)',
+                parallaxMid: 'rgba(42, 23, 59, 0.88)',
+                parallaxWin: 'rgba(253, 186, 116, 0.24)',
+                buildings: [
+                    { base: '#8c3b32', light: '#b55245', dark: '#59221d', trim: '#d97757' },
+                    { base: '#334155', light: '#475569', dark: '#1e293b', trim: '#64748b' },
+                    { base: '#1e4e5f', light: '#2c6e85', dark: '#12313d', trim: '#4895ad' },
+                    { base: '#5b3758', light: '#7a4b76', dark: '#3b2139', trim: '#9e6899' }
+                ],
+                winLit: ['#fde68a', '#fbbf24', '#fed7aa'],
+                winDark: '#1e1b2e',
+                scorchColor: 'rgba(28, 15, 20, 0.70)',
+                sunCore: '#fef08a',
+                sunBody: '#f59e0b',
+                sunCorona: 'rgba(251, 191, 36, 0.38)',
+                sunFace: '#451a03',
+                gorilla: {
+                    furDark: '#432010', furBase: '#6b341a', furLight: '#964e2a',
+                    skin: '#361a0d', chest: '#4f2613', eye: '#fef3c7'
+                },
+                bananaMain: '#fde047',
+                bananaShade: '#eab308',
+                trailRgb: '251, 191, 36',
+                particleColor: 'rgba(254, 215, 170, 0.55)',
+                cloudColor: 'rgba(253, 186, 116, 0.16)',
+                groundBg: '#160f24',
+                windColor: '#fb923c'
+            },
+
+            synthwave: {
+                id: 'synthwave',
+                name: 'Synthwave',
+                isRetroEGA: false,
+                skyType: 'stars_synth',
+                themeHex: '#090414',
+                ui: {
+                    '--ui-bg': '#090414',
+                    '--ui-bg-accent': '#1d0938',
+                    '--ui-surface': 'rgba(16, 8, 34, 0.86)',
+                    '--ui-surface-solid': '#14092b',
+                    '--ui-border': 'rgba(34, 211, 238, 0.40)',
+                    '--ui-accent': '#06b6d4',
+                    '--ui-accent-hover': '#22d3ee',
+                    '--ui-accent-text': '#03151c',
+                    '--ui-text': '#f0fdfa',
+                    '--ui-muted': '#f472b6',
+                    '--ui-badge': 'rgba(236, 72, 153, 0.18)',
+                    '--ui-glow': 'rgba(34, 211, 238, 0.44)',
+                    '--font-display': "'Chakra Petch', sans-serif"
+                },
+                skyStops: [
+                    { pos: 0.00, color: '#070312' },
+                    { pos: 0.45, color: '#1b0838' },
+                    { pos: 0.78, color: '#58105c' },
+                    { pos: 1.00, color: '#be185d' }
+                ],
+                parallaxFar: 'rgba(13, 6, 30, 0.82)',
+                parallaxMid: 'rgba(22, 10, 48, 0.92)',
+                parallaxWin: 'rgba(34, 211, 238, 0.25)',
+                buildings: [
+                    { base: '#111827', light: '#1f2937', dark: '#090d16', trim: '#06b6d4' },
+                    { base: '#161129', light: '#251c42', dark: '#0c0818', trim: '#ec4899' },
+                    { base: '#0f172a', light: '#1e293b', dark: '#070b14', trim: '#a855f7' },
+                    { base: '#181024', light: '#2b1c40', dark: '#0d0814', trim: '#22d3ee' }
+                ],
+                winLit: ['#22d3ee', '#f472b6', '#e879f9'],
+                winDark: '#090714',
+                scorchColor: 'rgba(34, 211, 238, 0.45)',
+                sunCore: '#fde047',
+                sunBody: '#ec4899',
+                sunCorona: 'rgba(236, 72, 153, 0.48)',
+                sunFace: '#1e052b',
+                gorilla: {
+                    furDark: '#1e1b4b', furBase: '#3730a3', furLight: '#6366f1',
+                    skin: '#0f172a', chest: '#312e81', eye: '#22d3ee'
+                },
+                bananaMain: '#22d3ee',
+                bananaShade: '#ec4899',
+                trailRgb: '34, 211, 238',
+                particleColor: 'rgba(244, 114, 182, 0.72)',
+                cloudColor: 'rgba(236, 72, 153, 0.12)',
+                groundBg: '#080412',
+                windColor: '#22d3ee'
+            },
+
+            nordic: {
+                id: 'nordic',
+                name: 'Nordic Day',
+                isRetroEGA: false,
+                skyType: 'clouds',
+                themeHex: '#0f2233',
+                ui: {
+                    '--ui-bg': '#0f2233',
+                    '--ui-bg-accent': '#1b3a54',
+                    '--ui-surface': 'rgba(20, 42, 62, 0.85)',
+                    '--ui-surface-solid': '#163047',
+                    '--ui-border': 'rgba(125, 211, 252, 0.38)',
+                    '--ui-accent': '#38bdf8',
+                    '--ui-accent-hover': '#7dd3fc',
+                    '--ui-accent-text': '#082032',
+                    '--ui-text': '#f0f9ff',
+                    '--ui-muted': '#bae6fd',
+                    '--ui-badge': 'rgba(56, 189, 248, 0.18)',
+                    '--ui-glow': 'rgba(56, 189, 248, 0.34)',
+                    '--font-display': "'Chakra Petch', sans-serif"
+                },
+                skyStops: [
+                    { pos: 0.00, color: '#1d6fa5' },
+                    { pos: 0.50, color: '#56a3d5' },
+                    { pos: 0.85, color: '#a5d8f3' },
+                    { pos: 1.00, color: '#e0f2fe' }
+                ],
+                parallaxFar: 'rgba(71, 118, 156, 0.55)',
+                parallaxMid: 'rgba(52, 93, 128, 0.72)',
+                parallaxWin: 'rgba(255, 255, 255, 0.25)',
+                buildings: [
+                    { base: '#c29b78', light: '#d9b696', dark: '#967354', trim: '#ead3bc' },
+                    { base: '#5c7c73', light: '#77998f', dark: '#415953', trim: '#9cbab1' },
+                    { base: '#4a6b88', light: '#6387a6', dark: '#334c63', trim: '#89acc9' },
+                    { base: '#a65e4e', light: '#c27665', dark: '#7d4235', trim: '#dba093' }
+                ],
+                winLit: ['#fef9c3', '#e0f2fe', '#ffffff'],
+                winDark: '#2c3e50',
+                scorchColor: 'rgba(35, 45, 55, 0.62)',
+                sunCore: '#ffffff',
+                sunBody: '#fde047',
+                sunCorona: 'rgba(254, 240, 138, 0.55)',
+                sunFace: '#713f12',
+                gorilla: {
+                    furDark: '#332924', furBase: '#54443c', furLight: '#7a655a',
+                    skin: '#261e1b', chest: '#42352f', eye: '#ffffff'
+                },
+                bananaMain: '#facc15',
+                bananaShade: '#ca8a04',
+                trailRgb: '250, 204, 21',
+                particleColor: 'rgba(255, 255, 255, 0.7)',
+                cloudColor: 'rgba(255, 255, 255, 0.68)',
+                groundBg: '#182d40',
+                windColor: '#38bdf8'
+            },
+
+            retro16: {
+                id: 'retro16',
+                name: 'Retro 16-Bit',
+                isRetroEGA: false,
+                skyType: 'clouds_stars',
+                themeHex: '#14112e',
+                ui: {
+                    '--ui-bg': '#14112e',
+                    '--ui-bg-accent': '#231d52',
+                    '--ui-surface': 'rgba(26, 22, 62, 0.86)',
+                    '--ui-surface-solid': '#1e1947',
+                    '--ui-border': 'rgba(250, 204, 21, 0.42)',
+                    '--ui-accent': '#facc15',
+                    '--ui-accent-hover': '#fde047',
+                    '--ui-accent-text': '#1a1400',
+                    '--ui-text': '#ffffff',
+                    '--ui-muted': '#a5b4fc',
+                    '--ui-badge': 'rgba(250, 204, 21, 0.18)',
+                    '--ui-glow': 'rgba(250, 204, 21, 0.35)',
+                    '--font-display': "'Chakra Petch', sans-serif"
+                },
+                skyStops: [
+                    { pos: 0.00, color: '#171559' },
+                    { pos: 0.48, color: '#2b3595' },
+                    { pos: 0.82, color: '#4c6ed7' },
+                    { pos: 1.00, color: '#7ea6f4' }
+                ],
+                parallaxFar: 'rgba(23, 21, 79, 0.72)',
+                parallaxMid: 'rgba(32, 34, 104, 0.88)',
+                parallaxWin: 'rgba(250, 204, 21, 0.3)',
+                buildings: [
+                    { base: '#b83333', light: '#dc4c4c', dark: '#7c1d1d', trim: '#f87171' },
+                    { base: '#1e7e5c', light: '#2ca379', dark: '#11523b', trim: '#4ade80' },
+                    { base: '#3254a8', light: '#4b72cf', dark: '#1e3570', trim: '#7aa2f7' },
+                    { base: '#7c588c', light: '#9d74b0', dark: '#52385e', trim: '#c09bd4' }
+                ],
+                winLit: ['#fef08a', '#fde047', '#fffbeb'],
+                winDark: '#172038',
+                scorchColor: 'rgba(15, 15, 30, 0.75)',
+                sunCore: '#fef9c3',
+                sunBody: '#facc15',
+                sunCorona: 'rgba(250, 204, 21, 0.42)',
+                sunFace: '#422006',
+                gorilla: {
+                    furDark: '#4a2511', furBase: '#7c3f1d', furLight: '#ad5c2f',
+                    skin: '#2e160a', chest: '#613015', eye: '#fef08a'
+                },
+                bananaMain: '#fde047',
+                bananaShade: '#eab308',
+                trailRgb: '253, 224, 71',
+                particleColor: 'rgba(254, 240, 138, 0.65)',
+                cloudColor: 'rgba(255, 255, 255, 0.38)',
+                groundBg: '#121030',
+                windColor: '#f87171'
+            },
+
+            ega1991: {
+                id: 'ega1991',
+                name: '1991 EGA',
+                isRetroEGA: true,
+                skyType: 'ega',
+                themeHex: '#000088',
+                ui: {
+                    '--ui-bg': '#000088',
+                    '--ui-bg-accent': '#000055',
+                    '--ui-surface': 'rgba(0, 0, 128, 0.92)',
+                    '--ui-surface-solid': '#000088',
+                    '--ui-border': '#AAAAAA',
+                    '--ui-accent': '#FFFF55',
+                    '--ui-accent-hover': '#FFFFFF',
+                    '--ui-accent-text': '#000000',
+                    '--ui-text': '#FFFFFF',
+                    '--ui-muted': '#55FFFF',
+                    '--ui-badge': 'rgba(85, 255, 255, 0.18)',
+                    '--ui-glow': 'rgba(255, 255, 85, 0.25)',
+                    '--font-display': "'VT323', monospace"
+                },
+                skyStops: [
+                    { pos: 0.00, color: '#0000AA' },
+                    { pos: 1.00, color: '#0000AA' }
+                ],
+                parallaxFar: 'transparent',
+                parallaxMid: 'transparent',
+                parallaxWin: 'transparent',
+                buildings: [
+                    { base: '#AA0000', light: '#AA0000', dark: '#000000', trim: '#AA0000' },
+                    { base: '#00AAAA', light: '#00AAAA', dark: '#000000', trim: '#00AAAA' },
+                    { base: '#AAAAAA', light: '#AAAAAA', dark: '#000000', trim: '#AAAAAA' }
+                ],
+                winLit: ['#FFFF55'],
+                winDark: '#555555',
+                scorchColor: 'transparent',
+                sunCore: '#FFFF55',
+                sunBody: '#FFFF55',
+                sunCorona: 'transparent',
+                sunFace: '#0000AA',
+                gorilla: {
+                    furDark: '#AA5500', furBase: '#AA5500', furLight: '#AA5500',
+                    skin: '#0000AA', chest: '#0000AA', eye: '#0000AA'
+                },
+                bananaMain: '#FFFF55',
+                bananaShade: '#FFFF55',
+                trailRgb: '255, 255, 85',
+                particleColor: 'rgba(255, 85, 85, 0.85)',
+                cloudColor: 'transparent',
+                groundBg: '#0000AA',
+                windColor: '#FF5555'
+            }
+        };
+
+        // --- 2. MOBILE WEB AUDIO + HAPTICS ENGINE ---
+        class MobileAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.noiseBuffer = null;
+            }
+
+            unlock() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                        this.createNoiseBuffer();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            haptic(pattern) {
+                try {
+                    if (navigator.vibrate) navigator.vibrate(pattern);
+                } catch (e) {}
+            }
+
+            createNoiseBuffer() {
+                if (!this.ctx) return;
+                const sr = this.ctx.sampleRate;
+                const len = sr * 1.4;
+                const buf = this.ctx.createBuffer(1, len, sr);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                this.noiseBuffer = buf;
+            }
+
+            playThrow() {
+                this.haptic(18);
+                if (!this.enabled) return;
+                this.unlock();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(175, now);
+                    osc.frequency.exponentialRampToValueAtTime(560, now + 0.22);
+                    gain.gain.setValueAtTime(0.09, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+
+                    if (this.noiseBuffer) {
+                        const noise = this.ctx.createBufferSource();
+                        noise.buffer = this.noiseBuffer;
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(620, now);
+                        filter.frequency.exponentialRampToValueAtTime(1850, now + 0.22);
+                        filter.Q.value = 2.0;
+                        const nGain = this.ctx.createGain();
+                        nGain.gain.setValueAtTime(0.08, now);
+                        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+                        noise.connect(filter);
+                        filter.connect(nGain);
+                        nGain.connect(this.ctx.destination);
+                        noise.start(now);
+                        noise.stop(now + 0.24);
+                    }
+                } catch (e) {}
+            }
+
+            playExplosion(isBig = false) {
+                this.haptic(isBig ? [40, 35, 75] : 28);
+                if (!this.enabled) return;
+                this.unlock();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const dur = isBig ? 0.95 : 0.46;
+
+                    const sub = this.ctx.createOscillator();
+                    const subGain = this.ctx.createGain();
+                    sub.type = 'sine';
+                    sub.frequency.setValueAtTime(isBig ? 140 : 115, now);
+                    sub.frequency.exponentialRampToValueAtTime(28, now + dur * 0.85);
+                    subGain.gain.setValueAtTime(isBig ? 0.26 : 0.18, now);
+                    subGain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.9);
+                    sub.connect(subGain);
+                    subGain.connect(this.ctx.destination);
+                    sub.start(now);
+                    sub.stop(now + dur);
+
+                    if (this.noiseBuffer) {
+                        const noise = this.ctx.createBufferSource();
+                        noise.buffer = this.noiseBuffer;
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(isBig ? 1500 : 960, now);
+                        filter.frequency.exponentialRampToValueAtTime(110, now + dur);
+                        const nGain = this.ctx.createGain();
+                        nGain.gain.setValueAtTime(isBig ? 0.24 : 0.15, now);
+                        nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                        noise.connect(filter);
+                        filter.connect(nGain);
+                        nGain.connect(this.ctx.destination);
+                        noise.start(now);
+                        noise.stop(now + dur);
+                    }
+                } catch (e) {}
+            }
+
+            playSunStartle() {
+                if (!this.enabled) return;
+                this.unlock();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(590, now);
+                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.09);
+                    osc.frequency.exponentialRampToValueAtTime(760, now + 0.18);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.21);
+                } catch (e) {}
+            }
+
+            playVictoryFanfare() {
+                if (!this.enabled) return;
+                this.unlock();
+                if (!this.ctx) return;
+                const notes = [
+                    { f: 330, d: 0.11 }, { f: 392, d: 0.11 }, { f: 523.25, d: 0.14 },
+                    { f: 392, d: 0.11 }, { f: 523.25, d: 0.14 }, { f: 659.25, d: 0.36 }
+                ];
+                let offset = 0.2;
+                notes.forEach(n => {
+                    try {
+                        const now = this.ctx.currentTime + offset;
+                        const osc = this.ctx.createOscillator();
+                        const osc2 = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc2.type = 'triangle';
+                        osc.frequency.setValueAtTime(n.f, now);
+                        osc2.frequency.setValueAtTime(n.f * 1.004, now);
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(2100, now);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + n.d * 0.95);
+                        osc.connect(filter);
+                        osc2.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc2.start(now);
+                        osc.stop(now + n.d);
+                        osc2.stop(now + n.d);
+                    } catch (e) {}
+                    offset += n.d;
+                });
+            }
+
+            playTick() {
+                if (!this.enabled) return;
+                this.unlock();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(760, now);
+                    gain.gain.setValueAtTime(0.03, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.028);
+                } catch (e) {}
+            }
+        }
+
+        const audio = new MobileAudioEngine();
+
+        // Unlock Web Audio reliably on first iOS/Android pointer/touch gesture anywhere
+        ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, () => audio.unlock(), { passive: true, once: false });
+        });
+
+        // --- 3. HIDPI DISPLAY CANVAS, OFFSCREEN TERRAIN & SMART CAMERA ---
+        const stageContainer = document.getElementById('stageContainer');
+        const mainCanvas = document.getElementById('gameCanvas');
+        const mainCtx = mainCanvas.getContext('2d');
+
+        // Dedicated 960x540 Offscreen Destructible Building Buffer
+        const terrainCanvas = document.createElement('canvas');
+        terrainCanvas.width = WORLD_W;
+        terrainCanvas.height = WORLD_H;
+        const terrainCtx = terrainCanvas.getContext('2d', { willReadFrequently: true });
+
+        // Viewport & Dynamic Camera State
+        const view = {
+            cssW: window.innerWidth,
+            cssH: window.innerHeight,
+            dpr: Math.min(2.5, window.devicePixelRatio || 1),
+            topSafeH: 62,
+            bottomSafeH: 136,
+            isLandscapeCompact: false,
+
+            // Camera (`fit` vs `zoom`)
+            mode: 'fit',        // 'fit' = Overview Fit (960w full skyline), 'zoom' = Action Follow Cam (~1.65x)
+            scale: 1,
+            targetScale: 1,
+            camX: WORLD_W / 2,  // World X centered in playable stage
+            camY: 280,          // World Y centered in playable stage
+            targetCamX: WORLD_W / 2,
+            targetCamY: 280,
+            manualPanOffsetX: 0,
+            manualPanOffsetY: 0,
+            userZoomFactor: 1.65,
+
+            // Dynamic Reactive Sun position in World Coordinates (stays cleanly visible in upper sky!)
+            sunWorldX: 480,
+            sunWorldY: 58,
+            sunRadius: 22
+        };
+
+        const state = {
+            inMenu: true,
+            matchActive: false,
+            festiveMode: false, // Toggles Gorilla Santa Hats & Spinning Candy Cane Projectiles!
+            themeId: 'sunset',
+            mode: '1P',
+            aiDifficulty: 'normal', // 'easy' | 'normal' | 'hard'
+            touchFireMode: 'precision', // 'precision' | 'release'
+            p1Name: 'Player 1',
+            p2Name: 'CPU Kong',
+            scores: [0, 0],
+            targetScore: 3,
+            gravity: 9.8,
+            wind: 0,
+            showAimGuide: true,
+
+            buildings: [],
+            craters: [],
+            parallaxFar: [],
+            parallaxMid: [],
+            stars: [],
+            clouds: [],
+            windMotes: [],
+
+            debrisParticles: [],
+            smokeParticles: [],
+            shockwaves: [],
+
+            gorillas: [
+                { x: 140, y: 260, pose: 'IDLE', alive: true, jumpOffset: 0 },
+                { x: 820, y: 260, pose: 'IDLE', alive: true, jumpOffset: 0 }
+            ],
+
+            currentPlayer: 0,
+            phase: 'INPUT',
+            // Phases: 'INPUT', 'CPU_THINKING', 'THROW_ANIM', 'FLIGHT', 'EXPLOSION_WAIT', 'VICTORY_DANCE', 'MATCH_OVER'
+
+            draftShots: [
+                { angle: 45, velocity: 75 },
+                { angle: 45, velocity: 75 }
+            ],
+
+            // Touch Drag-to-Aim State
+            aimDrag: {
+                active: false,
+                pointerId: null,
+                anchorScreenX: 0,
+                anchorScreenY: 0,
+                fingerScreenX: 0,
+                fingerScreenY: 0,
+                cancelled: false
+            },
+
+            // Multi-touch Pinch-Zoom / Pan State
+            pointers: new Map(),
+            pinchStartDist: 0,
+            pinchStartZoom: 1.65,
+            panDrag: {
+                active: false,
+                pointerId: null,
+                lastX: 0,
+                lastY: 0
+            },
+
+            cpuMemory: {
+                attempts: 0,
+                lastAngle: 58,
+                lastVelocity: 75
+            },
+
+            banana: {
+                active: false,
+                startX: 0,
+                startY: 0,
+                x: 0,
+                y: 0,
+                vx: 0,
+                vy: 0,
+                t: 0,
+                angleRad: 0,
+                spinDir: 1,
+                trail: []
+            },
+
+            sun: {
+                shocked: false,
+                shockSoundPlayed: false,
+                pupilDx: 0,
+                pupilDy: 0
+            },
+
+            lastImpact: { x: 480, y: 300 },
+            pendingOutcome: null,
+            outcomeTimer: 0,
+
+            victory: {
+                winner: 0,
+                timer: 0
+            },
+
+            animTime: 0,
+            windPhase: 0
+        };
+
+        // Measure HUD bars & resize HiDPI canvas dynamically via ResizeObserver
+        function resizeDisplayCanvas() {
+            const rect = stageContainer.getBoundingClientRect();
+            view.cssW = Math.max(280, rect.width);
+            view.cssH = Math.max(280, rect.height);
+            view.dpr = Math.min(2.5, window.devicePixelRatio || 1);
+
+            mainCanvas.width = Math.round(view.cssW * view.dpr);
+            mainCanvas.height = Math.round(view.cssH * view.dpr);
+
+            view.isLandscapeCompact = (view.cssW > view.cssH && view.cssH <= 520);
+
+            if (state.inMenu) {
+                view.topSafeH = 24;
+                view.bottomSafeH = 24;
+            } else {
+                const topBar = document.getElementById('topHudBar');
+                const bottomBar = document.getElementById('bottomDeckWrapper');
+                view.topSafeH = topBar ? topBar.offsetHeight : 58;
+                view.bottomSafeH = view.isLandscapeCompact
+                    ? 18 // Split corner HUD leaves center skyline unobstructed!
+                    : (bottomBar ? bottomBar.offsetHeight : 138);
+            }
+
+            updateCameraTargets(true);
+        }
+
+        const ro = new ResizeObserver(() => resizeDisplayCanvas());
+        ro.observe(stageContainer);
+        window.addEventListener('orientationchange', () => setTimeout(resizeDisplayCanvas, 120));
+
+        // Compute Overview Fit Scale & Action Follow Camera Targets (Zero Black Bars!)
+        function getFitScale() {
+            const availW = view.cssW;
+            const availH = Math.max(160, view.cssH - view.topSafeH - view.bottomSafeH);
+            const scaleW = availW / WORLD_W;
+            const scaleH = availH / 475; // Fit core skyscraper height comfortably
+            return Math.min(scaleW, scaleH);
+        }
+
+        function updateCameraTargets(snapImmediate = false) {
+            const fitScale = getFitScale();
+            const availBottomScreenY = view.cssH - view.bottomSafeH;
+            const availTopScreenY = view.topSafeH;
+            const stageMidScreenY = (availTopScreenY + availBottomScreenY) * 0.5;
+
+            if (state.inMenu || view.mode === 'fit') {
+                view.targetScale = fitScale;
+                view.targetCamX = WORLD_W * 0.5;
+
+                // Anchor SKYLINE_BOTTOM cleanly right above the bottom control deck (or screen bottom on Menu)
+                const desiredBottomWorld = WORLD_H;
+                view.targetCamY = desiredBottomWorld - (availBottomScreenY - stageMidScreenY) / fitScale;
+                if (!state.inMenu) {
+                    view.manualPanOffsetX = 0;
+                    view.manualPanOffsetY = 0;
+                }
+            } else {
+                // Action Follow Cam (`~1.65x` relative to fitScale, or user pinch zoom)
+                const zoomScale = fitScale * view.userZoomFactor;
+                view.targetScale = zoomScale;
+
+                let focusX = state.gorillas[state.currentPlayer]?.x || 480;
+                let focusY = (state.gorillas[state.currentPlayer]?.y || 300) - 45;
+
+                if (state.phase === 'FLIGHT' && state.banana.active) {
+                    focusX = state.banana.x;
+                    focusY = Math.max(-180, Math.min(SKYLINE_BOTTOM - 60, state.banana.y));
+                } else if (state.phase === 'EXPLOSION_WAIT') {
+                    focusX = state.lastImpact.x;
+                    focusY = state.lastImpact.y - 20;
+                } else if (state.phase === 'VICTORY_DANCE') {
+                    const wg = state.gorillas[state.victory.winner];
+                    focusX = wg.x;
+                    focusY = wg.y - 40;
+                }
+
+                focusX += view.manualPanOffsetX;
+                focusY += view.manualPanOffsetY;
+
+                // Clamp camera horizontal bounds so city edges remain framed nicely
+                const halfVisWorldW = (view.cssW * 0.5) / zoomScale;
+                const minCamX = Math.min(WORLD_W * 0.5, halfVisWorldW - 35);
+                const maxCamX = Math.max(WORLD_W * 0.5, WORLD_W - halfVisWorldW + 35);
+                view.targetCamX = Math.max(minCamX, Math.min(maxCamX, focusX));
+
+                // Clamp vertical bounds so ground doesn't float way up
+                const maxCamY = WORLD_H - (availBottomScreenY - stageMidScreenY) / zoomScale;
+                view.targetCamY = Math.min(maxCamY, focusY);
+            }
+
+            if (snapImmediate) {
+                view.scale = view.targetScale;
+                view.camX = view.targetCamX;
+                view.camY = view.targetCamY;
+            }
+
+            // Keep Reactive Sun positioned cleanly in the visible upper sky zone on tall portrait phones!
+            const topVisibleWorldY = screenToWorld(view.cssW * 0.5, view.topSafeH + 44).y;
+            view.sunWorldX = WORLD_W * 0.5;
+            view.sunWorldY = Math.min(62, Math.max(-260, Math.max(topVisibleWorldY, -140)));
+        }
+
+        function worldToScreen(wx, wy) {
+            const stageMidScreenX = view.cssW * 0.5;
+            const stageMidScreenY = (view.topSafeH + (view.cssH - view.bottomSafeH)) * 0.5;
+            return {
+                x: stageMidScreenX + (wx - view.camX) * view.scale,
+                y: stageMidScreenY + (wy - view.camY) * view.scale
+            };
+        }
+
+        function screenToWorld(sx, sy) {
+            const stageMidScreenX = view.cssW * 0.5;
+            const stageMidScreenY = (view.topSafeH + (view.cssH - view.bottomSafeH)) * 0.5;
+            return {
+                x: view.camX + (sx - stageMidScreenX) / view.scale,
+                y: view.camY + (sy - stageMidScreenY) / view.scale
+            };
+        }
+
+        // --- 4. THEME SWITCHER & CRATER-PRESERVING TERRAIN REBUILDER ---
+        function getTheme() {
+            return COLOR_TEMPLATES[state.themeId] || COLOR_TEMPLATES.sunset;
+        }
+
+        function applyColorTemplate(themeId) {
+            if (!COLOR_TEMPLATES[themeId]) return;
+            state.themeId = themeId;
+            const theme = getTheme();
+
+            const rootStyle = document.documentElement.style;
+            Object.entries(theme.ui).forEach(([prop, val]) => rootStyle.setProperty(prop, val));
+
+            const metaTheme = document.getElementById('metaThemeColor');
+            if (metaTheme) metaTheme.setAttribute('content', theme.themeHex);
+
+            mainCanvas.classList.toggle('pixelated-canvas', theme.isRetroEGA);
+
+            // Highlight active theme chip in Settings Drawer
+            document.querySelectorAll('#themeChips .chip-option').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.theme === themeId);
+            });
+
+            if (state.buildings.length > 0) {
+                rebuildTerrainBuffer();
+            }
+            updateMenuSummary();
+        }
+
+        // --- 5. PROCEDURAL SKYLINE, EXTENDED PARALLAX & DESTRUCTIBLE BUFFER ---
+        function initAtmosphericProps() {
+            // Extended bounds (-600..1560 X, -450..360 Y) so tall portrait & ultra-wide landscape have zero seams!
+            state.stars = [];
+            for (let i = 0; i < 140; i++) {
+                state.stars.push({
+                    x: -500 + Math.random() * 1960,
+                    y: -420 + Math.random() * 740,
+                    size: 0.9 + Math.random() * 1.8,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 1.5 + Math.random() * 2.4
+                });
+            }
+
+            state.clouds = [];
+            for (let i = 0; i < 11; i++) {
+                state.clouds.push({
+                    x: -450 + Math.random() * 1860,
+                    y: -220 + Math.random() * 410,
+                    w: 95 + Math.random() * 125,
+                    h: 22 + Math.random() * 20,
+                    speedFactor: 0.4 + Math.random() * 0.5
+                });
+            }
+
+            state.windMotes = [];
+            for (let i = 0; i < 52; i++) {
+                state.windMotes.push({
+                    x: -450 + Math.random() * 1860,
+                    y: -320 + Math.random() * 830,
+                    size: 1.3 + Math.random() * 2.0,
+                    vy: -6 + Math.random() * 12,
+                    driftSeed: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function generateParallaxLayers() {
+            // Span -650 to +1610 so ultra-wide 21:9 phones see continuous distant skyline silhouettes
+            state.parallaxFar = [];
+            let x = -650;
+            while (x < WORLD_W + 650) {
+                const w = 48 + Math.random() * 68;
+                const h = 120 + Math.random() * 205;
+                state.parallaxFar.push({ x, w, h, hasSpire: Math.random() < 0.35 });
+                x += w - 4;
+            }
+
+            state.parallaxMid = [];
+            x = -650;
+            while (x < WORLD_W + 650) {
+                const w = 52 + Math.random() * 72;
+                const h = 95 + Math.random() * 170;
+                const dots = [];
+                for (let wx = x + 8; wx < x + w - 10; wx += 11) {
+                    for (let wy = SKYLINE_BOTTOM - h + 14; wy < SKYLINE_BOTTOM - 20; wy += 17) {
+                        if (Math.random() < 0.28) dots.push({ x: wx, y: wy });
+                    }
+                }
+                state.parallaxMid.push({ x, w, h, dots });
+                x += w + 3;
+            }
+        }
+
+        function generateRoundSkyline() {
+            state.buildings = [];
+            state.craters = [];
+            state.debrisParticles = [];
+            state.smokeParticles = [];
+            state.shockwaves = [];
+
+            generateParallaxLayers();
+
+            const slopeType = Math.floor(Math.random() * 6);
+            let curX = 6;
+            let trendH = 155;
+            if (slopeType === 0) trendH = 95;
+            else if (slopeType === 1) trendH = 285;
+            else if (slopeType === 2) trendH = 280;
+            else if (slopeType === 3) trendH = 95;
+
+            let lastStyleIdx = -1;
+
+            while (curX < WORLD_W - 18) {
+                let bWidth = 60 + Math.floor(Math.random() * 44);
+                if (curX + bWidth > WORLD_W - 6) bWidth = (WORLD_W - 6) - curX;
+                if (bWidth < 46) break;
+
+                const step = 18 + Math.floor(Math.random() * 34);
+                if (slopeType === 0) trendH += step * 0.75;
+                else if (slopeType === 1) trendH -= step * 0.75;
+                else if (slopeType === 2) trendH += (curX < WORLD_W / 2) ? -step : step;
+                else if (slopeType === 3) trendH += (curX < WORLD_W / 2) ? step : -step;
+                else trendH = 100 + Math.floor(Math.random() * 210);
+
+                const bHeight = Math.max(84, Math.min(325, Math.round(trendH + (Math.random() * 36 - 18))));
+                const bTop = SKYLINE_BOTTOM - bHeight;
+
+                let styleIdx = Math.floor(Math.random() * 12);
+                if (styleIdx % 4 === lastStyleIdx % 4) styleIdx++;
+                lastStyleIdx = styleIdx;
+
+                const winCols = [];
+                for (let wx = curX + 9; wx < curX + bWidth - 11; wx += 12) {
+                    for (let wy = bTop + 14; wy < SKYLINE_BOTTOM - 14; wy += 17) {
+                        winCols.push({
+                            x: wx, y: wy, w: 6, h: 10,
+                            isLit: Math.random() < 0.70,
+                            shadeVariant: Math.floor(Math.random() * 3)
+                        });
+                    }
+                }
+
+                const roofTypes = ['ledge', 'spire', 'antenna', 'watertower', 'ac_unit'];
+                state.buildings.push({
+                    x: curX,
+                    y: bTop,
+                    width: bWidth,
+                    height: bHeight,
+                    styleIdx,
+                    windows: winCols,
+                    roofDetail: roofTypes[Math.floor(Math.random() * roofTypes.length)],
+                    hasGorilla: false
+                });
+
+                curX += bWidth + 3;
+            }
+
+            const numB = state.buildings.length;
+            const p1Idx = Math.min(numB - 2, 1 + Math.floor(Math.random() * 2));
+            const p2Idx = Math.max(p1Idx + 1, numB - 2 - Math.floor(Math.random() * 2));
+
+            state.buildings[p1Idx].hasGorilla = true;
+            state.buildings[p2Idx].hasGorilla = true;
+
+            const b1 = state.buildings[p1Idx];
+            const b2 = state.buildings[p2Idx];
+
+            state.gorillas[0] = { x: Math.round(b1.x + b1.width / 2), y: b1.y, pose: 'IDLE', alive: true, jumpOffset: 0 };
+            state.gorillas[1] = { x: Math.round(b2.x + b2.width / 2), y: b2.y, pose: 'IDLE', alive: true, jumpOffset: 0 };
+
+            let windVal = Math.floor(Math.random() * 13) - 6;
+            if (Math.random() < 0.4) windVal += (windVal >= 0 ? 1 : -1) * (Math.floor(Math.random() * 8) + 2);
+            state.wind = windVal;
+
+            state.sun.shocked = false;
+            state.sun.shockSoundPlayed = false;
+            state.banana.active = false;
+            state.banana.trail = [];
+            state.pendingOutcome = null;
+
+            state.cpuMemory = {
+                attempts: 0,
+                lastAngle: 56 + Math.floor(Math.random() * 12),
+                lastVelocity: 80
+            };
+
+            rebuildTerrainBuffer();
+        }
+
+        function rebuildTerrainBuffer() {
+            const theme = getTheme();
+            terrainCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+            const paletteList = theme.buildings;
+
+            state.buildings.forEach(b => {
+                const pal = paletteList[b.styleIdx % paletteList.length];
+
+                if (theme.isRetroEGA) {
+                    terrainCtx.fillStyle = pal.base;
+                    terrainCtx.fillRect(b.x, b.y, b.width, b.height);
+                    terrainCtx.strokeStyle = '#000000';
+                    terrainCtx.lineWidth = 1;
+                    terrainCtx.strokeRect(b.x + 0.5, b.y + 0.5, b.width - 1, b.height - 1);
+                    b.windows.forEach(w => {
+                        terrainCtx.fillStyle = w.isLit ? theme.winLit[0] : theme.winDark;
+                        terrainCtx.fillRect(w.x, w.y, w.w - 1, w.h - 1);
+                    });
+                    return;
+                }
+
+                const grad = terrainCtx.createLinearGradient(b.x, b.y, b.x + b.width, b.y);
+                grad.addColorStop(0.0, pal.light);
+                grad.addColorStop(0.18, pal.base);
+                grad.addColorStop(0.82, pal.base);
+                grad.addColorStop(1.0, pal.dark);
+
+                terrainCtx.fillStyle = grad;
+                terrainCtx.fillRect(b.x, b.y, b.width, b.height);
+
+                terrainCtx.fillStyle = pal.light;
+                terrainCtx.fillRect(b.x, b.y, 3, b.height);
+                terrainCtx.fillStyle = pal.dark;
+                terrainCtx.fillRect(b.x + b.width - 4, b.y, 4, b.height);
+
+                terrainCtx.fillStyle = pal.trim;
+                terrainCtx.fillRect(b.x - 1, b.y, b.width + 2, 4);
+
+                if (theme.id === 'synthwave') {
+                    terrainCtx.fillStyle = pal.trim;
+                    terrainCtx.fillRect(b.x + 1, b.y, 2, b.height);
+                    terrainCtx.fillRect(b.x + b.width - 3, b.y, 2, b.height);
+                }
+
+                if (!b.hasGorilla) {
+                    drawRooftopArchitecture(terrainCtx, b, pal);
+                }
+
+                b.windows.forEach(w => {
+                    terrainCtx.fillStyle = pal.dark;
+                    terrainCtx.fillRect(w.x - 1, w.y - 1, w.w + 2, w.h + 2);
+                    if (w.isLit) {
+                        terrainCtx.fillStyle = theme.winLit[w.shadeVariant % theme.winLit.length];
+                        terrainCtx.fillRect(w.x, w.y, w.w, w.h);
+                        terrainCtx.fillStyle = '#ffffff';
+                        terrainCtx.globalAlpha = 0.35;
+                        terrainCtx.fillRect(w.x, w.y, w.w, 2);
+                        terrainCtx.globalAlpha = 1.0;
+                    } else {
+                        terrainCtx.fillStyle = theme.winDark;
+                        terrainCtx.fillRect(w.x, w.y, w.w, w.h);
+                    }
+                });
+            });
+
+            // Replay all blast craters seamlessly
+            state.craters.forEach(c => applyCraterToTerrainCanvas(c.x, c.y, c.rx, c.ry));
+        }
+
+        function drawRooftopArchitecture(ctx, b, pal) {
+            const cx = Math.round(b.x + b.width / 2);
+            const topY = b.y;
+
+            if (b.roofDetail === 'spire') {
+                ctx.fillStyle = pal.base;
+                ctx.fillRect(cx - 12, topY - 8, 24, 8);
+                ctx.fillStyle = pal.trim;
+                ctx.fillRect(cx - 7, topY - 15, 14, 7);
+                ctx.fillRect(cx - 1, topY - 32, 3, 17);
+            } else if (b.roofDetail === 'antenna') {
+                ctx.fillStyle = pal.dark;
+                ctx.fillRect(b.x + 10, topY - 6, 14, 6);
+                ctx.fillStyle = pal.trim;
+                ctx.fillRect(b.x + 16, topY - 28, 2, 22);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(b.x + 15, topY - 30, 4, 4);
+            } else if (b.roofDetail === 'watertower') {
+                const wx = b.x + b.width - 26;
+                ctx.fillStyle = pal.dark;
+                ctx.fillRect(wx + 2, topY - 7, 2, 7);
+                ctx.fillRect(wx + 12, topY - 7, 2, 7);
+                ctx.fillStyle = pal.base;
+                ctx.fillRect(wx, topY - 19, 16, 12);
+                ctx.fillStyle = pal.trim;
+                ctx.beginPath();
+                ctx.moveTo(wx - 2, topY - 19);
+                ctx.lineTo(wx + 8, topY - 25);
+                ctx.lineTo(wx + 18, topY - 19);
+                ctx.closePath();
+                ctx.fill();
+            } else if (b.roofDetail === 'ac_unit') {
+                ctx.fillStyle = pal.dark;
+                ctx.fillRect(cx - 14, topY - 7, 18, 7);
+                ctx.fillStyle = pal.light;
+                ctx.fillRect(cx - 12, topY - 5, 6, 4);
+                ctx.fillRect(cx + 8, topY - 5, 10, 5);
+            } else {
+                ctx.fillStyle = pal.dark;
+                ctx.fillRect(b.x + 8, topY - 6, b.width - 16, 6);
+                ctx.fillStyle = pal.trim;
+                ctx.fillRect(b.x + 8, topY - 7, b.width - 16, 2);
+            }
+        }
+
+        function applyCraterToTerrainCanvas(cx, cy, rx, ry) {
+            const theme = getTheme();
+            if (!theme.isRetroEGA && theme.scorchColor !== 'transparent') {
+                terrainCtx.save();
+                terrainCtx.globalCompositeOperation = 'source-atop';
+                terrainCtx.fillStyle = theme.scorchColor;
+                terrainCtx.beginPath();
+                terrainCtx.ellipse(cx, cy, rx + 5, ry + 5, 0, 0, Math.PI * 2);
+                terrainCtx.fill();
+                terrainCtx.restore();
+            }
+            terrainCtx.save();
+            terrainCtx.globalCompositeOperation = 'destination-out';
+            terrainCtx.fillStyle = '#000000';
+            terrainCtx.beginPath();
+            terrainCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            terrainCtx.fill();
+            terrainCtx.restore();
+        }
+
+        function recordAndPunchCrater(cx, cy, rx, ry) {
+            const crater = { x: Math.round(cx), y: Math.round(cy), rx: Math.round(rx), ry: Math.round(ry) };
+            state.craters.push(crater);
+            applyCraterToTerrainCanvas(crater.x, crater.y, crater.rx, crater.ry);
+        }
+
+        // --- 6. GORILLAS (+ FESTIVE SANTA HATS), CANDY CANES, AIM GAUGE & SUN ---
+        function drawFestiveSantaHat(ctx, cx, headY, playerIdx, isRetroEGA, jumpOffset) {
+            // Tail droops outward away from the center battlefield (left for P1, right for P2)
+            const dir = (playerIdx === 0) ? -1 : 1;
+
+            if (isRetroEGA) {
+                // Crisp 1991 EGA Pixel Santa Hat (#FF5555 red cone + #FFFFFF white trim & pom-pom)
+                const brimY = Math.round(headY - 8);
+                ctx.fillStyle = '#FF5555';
+                ctx.fillRect(cx - 7, brimY - 4, 14, 4);
+                ctx.fillRect(cx - 5 + dir * 2, brimY - 8, 10, 4);
+                ctx.fillRect(cx - 2 + dir * 6, brimY - 10, 5, 3);
+                ctx.fillRect(cx + dir * 9, brimY - 7, 3, 3);
+
+                // White pixel fur brim & pom-pom
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(cx - 9, brimY - 1, 18, 3);
+                ctx.fillRect(cx + dir * 11 - 1, brimY - 5, 4, 4);
+                return;
+            }
+
+            // Modern Shaded Velvet Santa Hat with Gentle Pom-Pom Bob
+            const sway = Math.sin(state.animTime * 3.4 + playerIdx) * 0.9 - Math.min(4, (jumpOffset || 0) * 0.22);
+            const brimY = headY - 6.8;
+            const tipX = cx + dir * 13.5;
+            const tipY = brimY - 4.5 + sway;
+
+            ctx.save();
+
+            // 1. Red Velvet Cap Cone drooping to the side
+            const hatGrad = ctx.createLinearGradient(cx - 10, brimY - 14, cx + 10, brimY);
+            hatGrad.addColorStop(0, '#ef4444');
+            hatGrad.addColorStop(0.55, '#dc2626');
+            hatGrad.addColorStop(1, '#991b1b');
+
+            ctx.fillStyle = hatGrad;
+            ctx.beginPath();
+            ctx.moveTo(cx - 9, brimY);
+            if (dir === -1) {
+                ctx.quadraticCurveTo(cx - 2, brimY - 15, tipX, tipY);
+                ctx.quadraticCurveTo(cx - 8, brimY - 7, cx + 9, brimY);
+            } else {
+                ctx.quadraticCurveTo(cx + 2, brimY - 15, tipX, tipY);
+                ctx.quadraticCurveTo(cx + 8, brimY - 7, cx - 9, brimY);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle crease highlight along upper cap crown
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+            ctx.lineWidth = 1.3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx - dir * 5, brimY - 2);
+            ctx.quadraticCurveTo(cx, brimY - 11.5, tipX - dir * 2.5, tipY - 0.5);
+            ctx.stroke();
+
+            // 2. Fluffy Snow-White Fur Brim sitting cleanly above the gorilla's brow
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.roundRect(cx - 10.5, brimY - 2, 21, 5, 2.5);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(cx - 10.5, brimY - 2.6, 21, 4.2, 2.2);
+            ctx.fill();
+
+            // 3. Fluffy White Pom-Pom at the Drooping Tip
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(tipX, tipY + 0.8, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawGorillaRemastered(ctx, g, playerIdx) {
+            const theme = getTheme();
+            const pal = theme.gorilla;
+            const cx = Math.round(g.x);
+            const bottomY = Math.round(g.y - (g.jumpOffset || 0));
+
+            if (theme.isRetroEGA) {
+                const x = Math.round(cx - 16);
+                const y = Math.round(bottomY - 34);
+                ctx.fillStyle = pal.furBase;
+                ctx.fillRect(x + 10, y, 12, 3);
+                ctx.fillRect(x + 8, y + 3, 16, 8);
+                ctx.fillRect(x + 6, y + 5, 2, 4);
+                ctx.fillRect(x + 24, y + 5, 2, 4);
+                ctx.fillRect(x + 9, y + 11, 14, 2);
+                ctx.fillRect(x + 6, y + 13, 20, 12);
+                ctx.fillRect(x + 8, y + 25, 16, 2);
+                ctx.fillRect(x + 7, y + 27, 6, 7);
+                ctx.fillRect(x + 19, y + 27, 6, 7);
+                ctx.fillStyle = pal.skin;
+                ctx.fillRect(x + 10, y + 4, 12, 1);
+                ctx.fillRect(x + 11, y + 6, 2, 2);
+                ctx.fillRect(x + 19, y + 6, 2, 2);
+                ctx.fillRect(x + 13, y + 9, 6, 1);
+                ctx.fillRect(x + 15, y + 14, 2, 7);
+                ctx.fillRect(x + 9, y + 18, 6, 1);
+                ctx.fillRect(x + 17, y + 18, 6, 1);
+                ctx.fillStyle = pal.furBase;
+                if (g.pose === 'LEFT_UP' || g.pose === 'BOTH_UP') ctx.fillRect(x + 1, y + 2, 5, 12);
+                else ctx.fillRect(x + 1, y + 14, 5, 13);
+                if (g.pose === 'RIGHT_UP' || g.pose === 'BOTH_UP') ctx.fillRect(x + 26, y + 2, 5, 12);
+                else ctx.fillRect(x + 26, y + 14, 5, 13);
+
+                if (state.festiveMode) {
+                    drawFestiveSantaHat(ctx, cx, y + 6, playerIdx, true, g.jumpOffset);
+                }
+                return;
+            }
+
+            const breathe = (g.pose === 'IDLE') ? Math.sin(state.animTime * 3.4 + playerIdx) * 1.1 : 0;
+            const bodyY = bottomY - 22 + breathe;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(cx, g.y - 1, 16, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.furDark;
+            ctx.beginPath();
+            ctx.roundRect(cx - 13, bottomY - 12, 8, 12, 4);
+            ctx.roundRect(cx + 5, bottomY - 12, 8, 12, 4);
+            ctx.fill();
+
+            ctx.fillStyle = pal.skin;
+            ctx.beginPath();
+            ctx.ellipse(cx - 9, bottomY - 2, 5, 2.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx + 9, bottomY - 2, 5, 2.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (g.pose === 'LEFT_UP' || g.pose === 'BOTH_UP') {
+                ctx.beginPath();
+                ctx.moveTo(cx - 11, bodyY - 4);
+                ctx.quadraticCurveTo(cx - 23, bodyY - 14, cx - 18, bodyY - 27);
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = pal.furBase;
+                ctx.stroke();
+                ctx.fillStyle = pal.furLight;
+                ctx.beginPath();
+                ctx.arc(cx - 18, bodyY - 27, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(cx - 12, bodyY - 4);
+                ctx.quadraticCurveTo(cx - 21, bodyY + 5, cx - 16, bottomY - 7);
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = pal.furDark;
+                ctx.stroke();
+            }
+
+            if (g.pose === 'RIGHT_UP' || g.pose === 'BOTH_UP') {
+                ctx.beginPath();
+                ctx.moveTo(cx + 11, bodyY - 4);
+                ctx.quadraticCurveTo(cx + 23, bodyY - 14, cx + 18, bodyY - 27);
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = pal.furBase;
+                ctx.stroke();
+                ctx.fillStyle = pal.furLight;
+                ctx.beginPath();
+                ctx.arc(cx + 18, bodyY - 27, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(cx + 12, bodyY - 4);
+                ctx.quadraticCurveTo(cx + 21, bodyY + 5, cx + 16, bottomY - 7);
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = pal.furBase;
+                ctx.stroke();
+            }
+
+            const torsoGrad = ctx.createLinearGradient(cx - 14, bodyY - 10, cx + 14, bodyY + 12);
+            torsoGrad.addColorStop(0, pal.furLight);
+            torsoGrad.addColorStop(0.5, pal.furBase);
+            torsoGrad.addColorStop(1, pal.furDark);
+            ctx.fillStyle = torsoGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx, bodyY + 1, 14, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.chest;
+            ctx.beginPath();
+            ctx.ellipse(cx, bodyY + 1, 9.5, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = pal.skin;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(cx, bodyY - 4);
+            ctx.lineTo(cx, bodyY + 6);
+            ctx.moveTo(cx - 7, bodyY + 1);
+            ctx.quadraticCurveTo(cx - 3, bodyY + 3, cx, bodyY + 1);
+            ctx.moveTo(cx + 7, bodyY + 1);
+            ctx.quadraticCurveTo(cx + 3, bodyY + 3, cx, bodyY + 1);
+            ctx.stroke();
+
+            const headY = bodyY - 15;
+            ctx.fillStyle = pal.furBase;
+            ctx.beginPath();
+            ctx.ellipse(cx, headY, 9.5, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.furDark;
+            ctx.beginPath();
+            ctx.arc(cx - 9.5, headY, 2.5, 0, Math.PI * 2);
+            ctx.arc(cx + 9.5, headY, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.skin;
+            ctx.beginPath();
+            ctx.ellipse(cx, headY + 1.5, 6.8, 5.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.furLight;
+            ctx.beginPath();
+            ctx.roundRect(cx - 7.5, headY - 4.5, 15, 3, 1.5);
+            ctx.fill();
+
+            ctx.fillStyle = pal.eye;
+            ctx.fillRect(cx - 4.5, headY - 1.2, 2.4, 2.2);
+            ctx.fillRect(cx + 2.1, headY - 1.2, 2.4, 2.2);
+
+            if (state.phase === 'VICTORY_DANCE' && state.victory.winner === playerIdx) {
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(cx, headY + 3.2, 3.2, 0, Math.PI);
+                ctx.fill();
+            } else {
+                ctx.strokeStyle = pal.furLight;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(cx - 3, headY + 4);
+                ctx.lineTo(cx + 3, headY + 4);
+                ctx.stroke();
+            }
+
+            // Festive Santa Hat perched snugly on top of the gorilla's head!
+            if (state.festiveMode) {
+                drawFestiveSantaHat(ctx, cx, headY, playerIdx, false, g.jumpOffset);
+            }
+
+            ctx.restore();
+        }
+
+        // World-Space Touch Aim Ring, Radial Protractor & Wind-Aware Dotted Trajectory Preview Arc
+        function drawTouchAimAndTrajectoryWorld(ctx) {
+            if (state.inMenu || state.phase !== 'INPUT') return;
+            const pIdx = state.currentPlayer;
+            const g = state.gorillas[pIdx];
+            if (!g || !g.alive) return;
+
+            const draft = state.draftShots[pIdx];
+            const angDeg = draft.angle;
+            const vel = draft.velocity;
+            const worldDeg = (pIdx === 0) ? angDeg : (180 - angDeg);
+            const rad = (worldDeg * Math.PI) / 180;
+
+            const originX = g.x;
+            const originY = g.y - 26;
+            const theme = getTheme();
+            const accent = theme.ui['--ui-accent'];
+
+            ctx.save();
+
+            // 1. Pulsing Touch-Aim Ring around Active Gorilla
+            const pulse = 1 + Math.sin(state.animTime * 4.2) * 0.08;
+            ctx.strokeStyle = accent;
+            ctx.globalAlpha = state.aimDrag.active ? 0.55 : 0.30;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(originX, originY + 6, 32 * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Cancel zone ring when in Release-to-Fire mode
+            if (state.aimDrag.active && state.touchFireMode === 'release') {
+                ctx.fillStyle = state.aimDrag.cancelled ? 'rgba(239, 68, 68, 0.35)' : 'rgba(255, 255, 255, 0.08)';
+                ctx.beginPath();
+                ctx.arc(originX, originY + 6, 22, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Radial Protractor Arc
+            ctx.globalAlpha = state.aimDrag.active ? 0.48 : 0.22;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([3, 4]);
+            ctx.beginPath();
+            ctx.arc(originX, originY, 46, -Math.PI, 0);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 3. Aim Handle Vector Line + Draggable Knob
+            const vecRadius = 32 + (vel / 200) * 56;
+            const tipX = originX + Math.cos(rad) * vecRadius;
+            const tipY = originY - Math.sin(rad) * vecRadius;
+
+            ctx.globalAlpha = 0.92;
+            ctx.strokeStyle = state.aimDrag.cancelled ? '#ef4444' : accent;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(originX + Math.cos(rad) * 16, originY - Math.sin(rad) * 16);
+            ctx.lineTo(tipX, tipY);
+            ctx.stroke();
+
+            // Tactile Aim Handle Circle at Tip
+            ctx.fillStyle = state.aimDrag.cancelled ? '#ef4444' : accent;
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, state.aimDrag.active ? 7 : 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // 4. Live Dotted Trajectory Preview Arc (Accounting for Wind & Gravity!)
+            if (state.showAimGuide && !state.aimDrag.cancelled) {
+                const startX = (pIdx === 0) ? (g.x - 14) : (g.x + 14);
+                const startY = g.y - 42;
+                const scaledVel = vel * 1.18;
+                const vx = Math.cos(rad) * scaledVel;
+                const vy = Math.sin(rad) * scaledVel;
+                const windAccel = state.wind / 4.2;
+
+                const maxPreviewT = state.aimDrag.active ? 3.8 : 2.5;
+                let stepIdx = 0;
+                for (let t = 0.22; t <= maxPreviewT; t += 0.22) {
+                    const px = startX + vx * t + 0.5 * windAccel * t * t;
+                    const py = startY - (vy * t - 0.5 * state.gravity * t * t);
+                    if (px < -40 || px > WORLD_W + 40 || py > SKYLINE_BOTTOM) break;
+                    if (py > 0 && checkTerrainAlphaSolid(px, py)) break;
+
+                    const fade = Math.max(0.12, 0.78 * (1 - t / (maxPreviewT + 0.4)));
+                    ctx.globalAlpha = fade;
+                    ctx.fillStyle = state.festiveMode
+                        ? ((stepIdx % 2 === 0) ? '#ef4444' : '#ffffff')
+                        : ((stepIdx % 2 === 0) ? accent : '#ffffff');
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    stepIdx++;
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // Screen-Space High-Contrast Floating Readout Pill Offset Above Finger/Gorilla During Touch Drag!
+        function drawFloatingTouchAimPillScreen(ctx) {
+            if (state.inMenu || !state.aimDrag.active || state.phase !== 'INPUT') return;
+
+            const pIdx = state.currentPlayer;
+            const draft = state.draftShots[pIdx];
+            const theme = getTheme();
+            const accent = theme.ui['--ui-accent'];
+
+            // Offset 72px ABOVE finger so thumb never obscures numbers; clamp inside safe viewport
+            const pillW = state.aimDrag.cancelled ? 148 : 138;
+            const pillH = 36;
+            let px = state.aimDrag.fingerScreenX;
+            let py = state.aimDrag.fingerScreenY - 72;
+
+            if (py < view.topSafeH + 28) {
+                py = state.aimDrag.fingerScreenY + 56;
+            }
+            px = Math.max(pillW * 0.5 + 10, Math.min(view.cssW - pillW * 0.5 - 10, px));
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(10, 12, 22, 0.90)';
+            ctx.strokeStyle = state.aimDrag.cancelled ? '#ef4444' : accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(px - pillW / 2, py - pillH / 2, pillW, pillH, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '700 13px "Chakra Petch", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = state.aimDrag.cancelled ? '#fca5a5' : '#ffffff';
+            const label = state.aimDrag.cancelled
+                ? '✕ CANCEL THROW'
+                : `${draft.angle}°  •  PWR ${draft.velocity}`;
+            ctx.fillText(label, px, py + 0.5);
+            ctx.restore();
+        }
+
+        function drawReactiveSunRemastered(ctx) {
+            const theme = getTheme();
+            const cx = view.sunWorldX;
+            const cy = view.sunWorldY;
+            const r = view.sunRadius;
+            const shocked = state.sun.shocked;
+
+            ctx.save();
+            if (theme.isRetroEGA) {
+                ctx.strokeStyle = '#FFFF55';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 16; i++) {
+                    const a = (i / 16) * Math.PI * 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#FFFF55';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0000AA';
+                ctx.fillRect(cx - 7, cy - 6, 3, 3);
+                ctx.fillRect(cx + 4, cy - 6, 3, 3);
+                if (shocked) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy + 6, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy + 2, 7, 0.2, Math.PI - 0.2);
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#0000AA';
+                    ctx.stroke();
+                }
+                ctx.restore();
+                return;
+            }
+
+            const glowGrad = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 2.7);
+            glowGrad.addColorStop(0, theme.sunCorona);
+            glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glowGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 2.7, 0, Math.PI * 2);
+            ctx.fill();
+
+            const numRays = 14;
+            const baseRot = state.animTime * 0.35;
+            ctx.fillStyle = theme.sunBody;
+            for (let i = 0; i < numRays; i++) {
+                const angle = baseRot + (i / numRays) * Math.PI * 2;
+                const pulse = (i % 2 === 0) ? 11 + Math.sin(state.animTime * 4 + i) * 2.5 : 7;
+                const rInner = r + 2;
+                const rOuter = r + pulse + (shocked ? 4 : 0);
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(angle - 0.11) * rInner, cy + Math.sin(angle - 0.11) * rInner);
+                ctx.lineTo(cx + Math.cos(angle) * rOuter, cy + Math.sin(angle) * rOuter);
+                ctx.lineTo(cx + Math.cos(angle + 0.11) * rInner, cy + Math.sin(angle + 0.11) * rInner);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            const bodyGrad = ctx.createRadialGradient(cx - 5, cy - 6, 3, cx, cy, r);
+            bodyGrad.addColorStop(0, theme.sunCore);
+            bodyGrad.addColorStop(1, theme.sunBody);
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (theme.id === 'synthwave') {
+                ctx.fillStyle = '#1b0838';
+                ctx.fillRect(cx - r, cy + 9, r * 2, 2);
+                ctx.fillRect(cx - r, cy + 14, r * 2, 2.5);
+            }
+
+            let targetDx = 0, targetDy = 0;
+            if (state.banana.active) {
+                const ang = Math.atan2(state.banana.y - cy, state.banana.x - cx);
+                targetDx = Math.cos(ang) * 2.2;
+                targetDy = Math.sin(ang) * 2.2;
+            }
+            state.sun.pupilDx += (targetDx - state.sun.pupilDx) * 0.2;
+            state.sun.pupilDy += (targetDy - state.sun.pupilDy) * 0.2;
+
+            const eyeRX = shocked ? 4.8 : 3.8;
+            const eyeRY = shocked ? 5.2 : 4.0;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(cx - 7.5, cy - 4, eyeRX, eyeRY, 0, 0, Math.PI * 2);
+            ctx.ellipse(cx + 7.5, cy - 4, eyeRX, eyeRY, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = theme.sunFace;
+            const pSize = shocked ? 2.1 : 2.3;
+            ctx.beginPath();
+            ctx.arc(cx - 7.5 + state.sun.pupilDx, cy - 4 + state.sun.pupilDy, pSize, 0, Math.PI * 2);
+            ctx.arc(cx + 7.5 + state.sun.pupilDx, cy - 4 + state.sun.pupilDy, pSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (shocked) {
+                ctx.strokeStyle = theme.sunFace;
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(cx - 7.5, cy - 6, 5.5, Math.PI + 0.4, -0.4);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx + 7.5, cy - 6, 5.5, Math.PI + 0.4, -0.4);
+                ctx.stroke();
+                ctx.fillStyle = theme.sunFace;
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + 8.5, 4.8, 6.0, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.strokeStyle = theme.sunFace;
+                ctx.lineWidth = 2.2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(cx, cy + 3.5, 7.5, 0.22, Math.PI - 0.22);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function traceCandyCanePath(ctx) {
+            ctx.beginPath();
+            ctx.moveTo(-3, 9.5);
+            ctx.lineTo(-3, -3.5);
+            ctx.arc(1.6, -3.5, 4.6, Math.PI, 0, false);
+            ctx.lineTo(6.2, -1.2);
+        }
+
+        function drawBananaAndTrailWorld(ctx) {
+            const theme = getTheme();
+            const trail = state.banana.trail;
+            if (trail.length > 2) {
+                for (let i = 1; i < trail.length; i++) {
+                    const p0 = trail[i - 1];
+                    const p1 = trail[i];
+                    const alpha = (i / trail.length) * 0.58;
+                    const width = (i / trail.length) * 5.8;
+                    if (state.festiveMode) {
+                        const stripeRgb = (i % 2 === 0) ? '239, 68, 68' : '255, 255, 255';
+                        ctx.strokeStyle = `rgba(${stripeRgb}, ${alpha.toFixed(3)})`;
+                    } else {
+                        ctx.strokeStyle = `rgba(${theme.trailRgb}, ${alpha.toFixed(3)})`;
+                    }
+                    ctx.lineWidth = width;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(p0.x, p0.y);
+                    ctx.lineTo(p1.x, p1.y);
+                    ctx.stroke();
+                }
+            }
+
+            if (!state.banana.active) return;
+
+            ctx.save();
+            ctx.translate(state.banana.x, state.banana.y);
+            ctx.rotate(state.banana.angleRad);
+
+            // FESTIVE CANDY CANE PROJECTILE
+            if (state.festiveMode) {
+                if (theme.isRetroEGA) {
+                    // Authentic 1991 EGA Pixel Candy Cane (#FFFFFF & #FF5555)
+                    const canePixels = [
+                        { x: -3, y: 6, c: '#FFFFFF' },
+                        { x: -3, y: 3, c: '#FF5555' },
+                        { x: -3, y: 0, c: '#FFFFFF' },
+                        { x: -3, y: -3, c: '#FF5555' },
+                        { x: -2, y: -6, c: '#FFFFFF' },
+                        { x: 1, y: -7, c: '#FF5555' },
+                        { x: 4, y: -6, c: '#FFFFFF' },
+                        { x: 5, y: -3, c: '#FF5555' }
+                    ];
+                    canePixels.forEach(p => {
+                        ctx.fillStyle = p.c;
+                        ctx.fillRect(p.x, p.y, 3, 3);
+                    });
+                    ctx.restore();
+                    return;
+                }
+
+                // Crisp Outer Contrast Rim (keeps white stripes vivid even on bright Nordic Daylight skies)
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                traceCandyCanePath(ctx);
+                ctx.strokeStyle = 'rgba(69, 10, 10, 0.62)';
+                ctx.lineWidth = 6.2;
+                ctx.stroke();
+
+                // Pure Snow-White Peppermint Base
+                traceCandyCanePath(ctx);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4.4;
+                ctx.stroke();
+
+                // Alternating Peppermint Red Bands along shaft & hook
+                ctx.save();
+                ctx.setLineDash([3.8, 3.8]);
+                traceCandyCanePath(ctx);
+                ctx.strokeStyle = '#dc2626';
+                ctx.lineWidth = 4.4;
+                ctx.stroke();
+                ctx.restore();
+
+                // Glossy Candy Specular Highlight
+                traceCandyCanePath(ctx);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                ctx.restore();
+                return;
+            }
+
+            // CLASSIC BANANA PROJECTILE
+            if (theme.isRetroEGA) {
+                ctx.fillStyle = '#FFFF55';
+                ctx.fillRect(-5, -4, 3, 8);
+                ctx.fillRect(-2, -6, 3, 3);
+                ctx.fillRect(-2, 3, 3, 3);
+                ctx.restore();
+                return;
+            }
+
+            ctx.fillStyle = theme.bananaShade;
+            ctx.beginPath();
+            ctx.arc(0, 0, 8.8, -Math.PI * 0.65, Math.PI * 0.65, false);
+            ctx.quadraticCurveTo(2.5, 0, 8.8 * Math.cos(-Math.PI * 0.65), 8.8 * Math.sin(-Math.PI * 0.65));
+            ctx.fill();
+
+            ctx.fillStyle = theme.bananaMain;
+            ctx.beginPath();
+            ctx.arc(-0.8, 0, 7.8, -Math.PI * 0.60, Math.PI * 0.60, false);
+            ctx.quadraticCurveTo(2.0, 0, 7.8 * Math.cos(-Math.PI * 0.60), 7.8 * Math.sin(-Math.PI * 0.60));
+            ctx.fill();
+
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(-3.5, -8.5, 2.2, 2.2);
+            ctx.fillRect(-3.5, 6.5, 2.2, 2.2);
+            ctx.restore();
+        }
+
+        // High-Altitude Marker Caret in Screen Space only if projectile flies above the visible top edge!
+        function drawOffscreenAltitudeIndicatorScreen(ctx) {
+            if (state.inMenu || !state.banana.active) return;
+            const scr = worldToScreen(state.banana.x, state.banana.y);
+            if (scr.y >= view.topSafeH + 8) return;
+
+            const bx = Math.max(24, Math.min(view.cssW - 24, scr.x));
+            const markerY = view.topSafeH + 10;
+            const altMeters = Math.max(1, Math.round((SKYLINE_BOTTOM - state.banana.y) * 0.25));
+            const theme = getTheme();
+            const projIcon = state.festiveMode ? '🍬' : '🍌';
+
+            ctx.save();
+            ctx.fillStyle = state.festiveMode ? '#ef4444' : theme.ui['--ui-accent'];
+            ctx.beginPath();
+            ctx.moveTo(bx, markerY);
+            ctx.lineTo(bx - 7, markerY + 10);
+            ctx.lineTo(bx + 7, markerY + 10);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.font = '700 11px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${projIcon} ${altMeters}m`, bx, markerY + 23);
+            ctx.restore();
+        }
+
+        // --- 7. PARTICLES (SHOCKWAVES, DEBRIS, SMOKE, CLOUDS & WIND MOTES) ---
+        function findHitBuildingPalette(x) {
+            const theme = getTheme();
+            const palList = theme.buildings;
+            for (const b of state.buildings) {
+                if (x >= b.x - 4 && x <= b.x + b.width + 4) {
+                    return palList[b.styleIdx % palList.length];
+                }
+            }
+            return palList[0];
+        }
+
+        function spawnImpactEffects(x, y, isGorillaHit) {
+            const theme = getTheme();
+            const bPal = findHitBuildingPalette(x);
+            state.lastImpact = { x, y };
+
+            state.shockwaves.push({
+                x, y, r: 4, maxR: isGorillaHit ? 70 : 34,
+                alpha: 0.95,
+                color: state.festiveMode ? '#ef4444' : (isGorillaHit ? '#fde047' : theme.ui['--ui-accent']),
+                lineWidth: isGorillaHit ? 4.5 : 2.8
+            });
+            if (isGorillaHit) {
+                state.shockwaves.push({
+                    x, y, r: 2, maxR: 48, alpha: 0.85,
+                    color: state.festiveMode ? '#ffffff' : '#ef4444',
+                    lineWidth: 3.0
+                });
+            }
+
+            const chunkCount = isGorillaHit ? 34 : 18;
+            const colors = state.festiveMode
+                ? [bPal.base, '#ef4444', '#ffffff', '#dc2626', bPal.trim]
+                : (isGorillaHit
+                    ? [bPal.base, bPal.trim, '#f59e0b', '#ef4444', '#fde047']
+                    : [bPal.base, bPal.light, bPal.dark, bPal.trim, theme.winLit[0]]);
+
+            for (let i = 0; i < chunkCount; i++) {
+                const angle = -Math.PI + Math.random() * Math.PI * 2;
+                const speed = (isGorillaHit ? 65 : 42) + Math.random() * (isGorillaHit ? 165 : 105);
+                state.debrisParticles.push({
+                    x: x + (Math.random() * 8 - 4),
+                    y: y + (Math.random() * 8 - 4),
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 45,
+                    size: 2.5 + Math.random() * 4.5,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 14,
+                    color: colors[i % colors.length],
+                    life: 0.65 + Math.random() * 0.55
+                });
+            }
+
+            const smokeCount = isGorillaHit ? 15 : 8;
+            for (let i = 0; i < smokeCount; i++) {
+                state.smokeParticles.push({
+                    x: x + (Math.random() * 18 - 9),
+                    y: y + (Math.random() * 12 - 6),
+                    vx: (Math.random() - 0.5) * 24 + state.wind * 1.4,
+                    vy: -18 - Math.random() * 32,
+                    r: 6 + Math.random() * 9,
+                    alpha: 0.55 + Math.random() * 0.25,
+                    life: 0.7 + Math.random() * 0.55,
+                    isFire: isGorillaHit && i < 5
+                });
+            }
+        }
+
+        function updateParticles(dt) {
+            for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+                const sw = state.shockwaves[i];
+                sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 11);
+                sw.alpha -= dt * 2.1;
+                if (sw.alpha <= 0.02) state.shockwaves.splice(i, 1);
+            }
+
+            for (let i = state.debrisParticles.length - 1; i >= 0; i--) {
+                const p = state.debrisParticles[i];
+                p.vx += state.wind * 1.8 * dt;
+                p.vy += 310 * dt;
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.rot += p.vRot * dt;
+                p.life -= dt;
+                if (p.life <= 0 || p.y > WORLD_H + 60) state.debrisParticles.splice(i, 1);
+            }
+
+            for (let i = state.smokeParticles.length - 1; i >= 0; i--) {
+                const s = state.smokeParticles[i];
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                s.r += 14 * dt;
+                s.life -= dt;
+                s.alpha = Math.max(0, s.life * 0.55);
+                if (s.life <= 0) state.smokeParticles.splice(i, 1);
+            }
+
+            const windDrift = (state.wind !== 0 ? state.wind * 4.5 : 6);
+            state.clouds.forEach(c => {
+                c.x += windDrift * c.speedFactor * dt;
+                if (c.x > WORLD_W + 550) c.x = -550;
+                if (c.x < -550) c.x = WORLD_W + 550;
+            });
+
+            state.windMotes.forEach(m => {
+                m.x += (state.wind * 7.5 + (state.wind === 0 ? 4 : 0)) * dt;
+                const snowFallBias = state.festiveMode ? 18 : 0;
+                m.y += (m.vy + snowFallBias + Math.sin(state.animTime * 2 + m.driftSeed) * 8) * dt;
+                if (m.x > WORLD_W + 500) m.x = -500;
+                if (m.x < -500) m.x = WORLD_W + 500;
+                if (m.y > SKYLINE_BOTTOM) m.y = -320;
+                if (m.y < -350) m.y = SKYLINE_BOTTOM - 8;
+            });
+        }
+
+        function drawParticlesWorld(ctx) {
+            state.smokeParticles.forEach(s => {
+                ctx.save();
+                ctx.fillStyle = s.isFire
+                    ? `rgba(251, 146, 60, ${s.alpha.toFixed(3)})`
+                    : `rgba(148, 163, 184, ${(s.alpha * 0.65).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            state.shockwaves.forEach(sw => {
+                ctx.save();
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.alpha);
+                ctx.lineWidth = sw.lineWidth;
+                ctx.beginPath();
+                ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            state.debrisParticles.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.globalAlpha = Math.min(1, p.life * 2);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+            });
+        }
+
+        // --- 8. COLLISION, KINEMATICS & DIFFICULTY-AWARE CPU AI ---
+        function checkTerrainAlphaSolid(px, py) {
+            const ix = Math.round(px);
+            const iy = Math.round(py);
+            if (ix < 0 || ix >= WORLD_W || iy < 0 || iy >= SKYLINE_BOTTOM) return false;
+            return terrainCtx.getImageData(ix, iy, 1, 1).data[3] > 20;
+        }
+
+        function checkGorillaHit(px, py) {
+            for (let i = 0; i < 2; i++) {
+                const g = state.gorillas[i];
+                if (!g.alive) continue;
+                if (i === state.currentPlayer && state.banana.t < 0.24) continue;
+                if (px >= g.x - 17 && px <= g.x + 17 && py >= g.y - 36 && py <= g.y) return i;
+            }
+            return -1;
+        }
+
+        function fireBanana(angleDeg, velocity) {
+            angleDeg = Math.max(0, Math.min(180, Math.round(Number(angleDeg))));
+            velocity = Math.max(5, Math.min(200, Math.round(Number(velocity))));
+
+            const pIdx = state.currentPlayer;
+            state.draftShots[pIdx] = { angle: angleDeg, velocity: velocity };
+            state.aimDrag.active = false;
+
+            const worldAngleDeg = (pIdx === 0) ? angleDeg : (180 - angleDeg);
+            const rad = (worldAngleDeg * Math.PI) / 180;
+
+            const g = state.gorillas[pIdx];
+            const startX = (pIdx === 0) ? (g.x - 14) : (g.x + 14);
+            const startY = g.y - 42;
+            const scaledVel = velocity * 1.18;
+
+            state.banana = {
+                active: false,
+                startX, startY,
+                x: startX, y: startY,
+                vx: Math.cos(rad) * scaledVel,
+                vy: Math.sin(rad) * scaledVel,
+                t: 0,
+                angleRad: 0,
+                spinDir: (pIdx === 0) ? 1 : -1,
+                trail: [{ x: startX, y: startY }]
+            };
+
+            g.pose = (pIdx === 0) ? 'LEFT_UP' : 'RIGHT_UP';
+            state.phase = 'THROW_ANIM';
+            state.throwAnimTimer = 0.18;
+
+            audio.playThrow();
+            syncHUDAndControls();
+        }
+
+        function computeAdaptiveCPUShot() {
+            const cpuG = state.gorillas[1];
+            const targetG = state.gorillas[0];
+
+            let chosenAngle = 56 + Math.floor(Math.random() * 15);
+            if (state.cpuMemory.attempts > 0) chosenAngle = state.cpuMemory.lastAngle;
+
+            let bestVel = 75;
+            let bestDist = Infinity;
+
+            for (let v = 18; v <= 175; v += 1.5) {
+                const d = simulateTrajectoryForAI(chosenAngle, v, cpuG, targetG);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestVel = v;
+                }
+            }
+
+            if (bestDist > 68 && (state.cpuMemory.attempts >= 1 || state.aiDifficulty === 'hard')) {
+                chosenAngle = 74;
+                for (let v = 25; v <= 190; v += 1.5) {
+                    const d = simulateTrajectoryForAI(chosenAngle, v, cpuG, targetG);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        bestVel = v;
+                    }
+                }
+            }
+
+            // Difficulty spread tuning (Easy / Normal / Hard)
+            let baseSpread = 9.5;
+            let learnRate = 3.2;
+            if (state.aiDifficulty === 'easy') { baseSpread = 16.0; learnRate = 2.0; }
+            else if (state.aiDifficulty === 'hard') { baseSpread = 3.6; learnRate = 2.4; }
+
+            const maxSpread = Math.max(0.8, baseSpread - state.cpuMemory.attempts * learnRate);
+            const jitterV = (Math.random() * 2 - 1) * maxSpread;
+            const jitterA = Math.round((Math.random() * 2 - 1) * Math.max(0, (state.aiDifficulty === 'hard' ? 1 : 3) - state.cpuMemory.attempts));
+
+            const finalAngle = Math.max(15, Math.min(86, Math.round(chosenAngle + jitterA)));
+            const finalVel = Math.max(15, Math.min(195, Math.round(bestVel + jitterV)));
+
+            state.cpuMemory.attempts++;
+            state.cpuMemory.lastAngle = finalAngle;
+            state.cpuMemory.lastVelocity = finalVel;
+
+            return { angle: finalAngle, velocity: finalVel };
+        }
+
+        function simulateTrajectoryForAI(angleDeg, velocity, cpuG, targetG) {
+            const rad = ((180 - angleDeg) * Math.PI) / 180;
+            const startX = cpuG.x + 14;
+            const startY = cpuG.y - 42;
+            const scaledVel = velocity * 1.18;
+            const vx = Math.cos(rad) * scaledVel;
+            const vy = Math.sin(rad) * scaledVel;
+            const windAccel = state.wind / 4.2;
+
+            let minTargetDist = Infinity;
+            for (let t = 0.25; t < 22; t += 0.12) {
+                const x = startX + vx * t + 0.5 * windAccel * t * t;
+                const y = startY - (vy * t - 0.5 * state.gravity * t * t);
+                if (x < 0 || x >= WORLD_W || y >= SKYLINE_BOTTOM) break;
+                const d = Math.hypot(x - targetG.x, y - (targetG.y - 18));
+                if (d < minTargetDist) minTargetDist = d;
+                if (y > 0 && checkTerrainAlphaSolid(x, y)) {
+                    return Math.hypot(x - targetG.x, y - (targetG.y - 18));
+                }
+            }
+            return minTargetDist;
+        }
+
+        // --- 9. MAIN UPDATE & EDGE-TO-EDGE SCALABLE RENDER LOOP ---
+        let lastFrameTime = 0;
+
+        function updateGame(dt) {
+            state.animTime += dt;
+            state.windPhase += dt * (1.5 + Math.abs(state.wind) * 0.35);
+
+            updateParticles(dt);
+
+            // Smooth Smart Camera Interpolation
+            updateCameraTargets(false);
+            const camLerp = Math.min(1, dt * 7.5);
+            view.scale += (view.targetScale - view.scale) * camLerp;
+            view.camX += (view.targetCamX - view.camX) * camLerp;
+            view.camY += (view.targetCamY - view.camY) * camLerp;
+
+            // Pause active turn/flight progression while Main Menu is open (skyline stays alive!)
+            if (state.inMenu) return;
+
+            if (state.phase === 'CPU_THINKING') {
+                state.cpuTimer -= dt;
+                if (state.cpuStep === 0 && state.cpuTimer <= 0.55) {
+                    state.draftShots[1].angle = state.cpuPlanned.angle;
+                    audio.playTick();
+                    state.cpuStep = 1;
+                    syncHUDAndControls();
+                } else if (state.cpuStep === 1 && state.cpuTimer <= 0.22) {
+                    state.draftShots[1].velocity = state.cpuPlanned.velocity;
+                    audio.playTick();
+                    state.cpuStep = 2;
+                    syncHUDAndControls();
+                } else if (state.cpuTimer <= 0) {
+                    fireBanana(state.cpuPlanned.angle, state.cpuPlanned.velocity);
+                }
+                return;
+            }
+
+            if (state.phase === 'THROW_ANIM') {
+                state.throwAnimTimer -= dt;
+                if (state.throwAnimTimer <= 0) {
+                    state.gorillas[state.currentPlayer].pose = 'IDLE';
+                    state.banana.active = true;
+                    state.phase = 'FLIGHT';
+                }
+                return;
+            }
+
+            if (state.phase === 'FLIGHT' && state.banana.active) {
+                const simSpeed = 5.5;
+                const subSteps = 6;
+                const stepDt = (dt * simSpeed) / subSteps;
+                const windAccel = state.wind / 4.2;
+
+                state.banana.angleRad += state.banana.spinDir * dt * 13.5;
+
+                for (let s = 0; s < subSteps; s++) {
+                    state.banana.t += stepDt;
+                    const t = state.banana.t;
+
+                    const nx = state.banana.startX + (state.banana.vx * t) + (0.5 * windAccel * t * t);
+                    const ny = state.banana.startY - ((state.banana.vy * t) - (0.5 * state.gravity * t * t));
+
+                    state.banana.x = nx;
+                    state.banana.y = ny;
+
+                    if (s === subSteps - 1) {
+                        state.banana.trail.push({ x: nx, y: ny });
+                        if (state.banana.trail.length > 22) state.banana.trail.shift();
+                    }
+
+                    if (nx < -45 || nx >= WORLD_W + 45 || ny >= SKYLINE_BOTTOM + 6) {
+                        state.banana.active = false;
+                        state.banana.trail = [];
+                        endTurnNextPlayer();
+                        return;
+                    }
+
+                    // Reactive Sun Startle Check against dynamic Sun World Position!
+                    if (Math.hypot(nx - view.sunWorldX, ny - view.sunWorldY) <= view.sunRadius + 15) {
+                        state.sun.shocked = true;
+                        if (!state.sun.shockSoundPlayed) {
+                            state.sun.shockSoundPlayed = true;
+                            audio.playSunStartle();
+                        }
+                    }
+
+                    // Gorilla Hit Check
+                    const hitG = checkGorillaHit(nx, ny);
+                    if (hitG !== -1) {
+                        const gx = state.gorillas[hitG].x;
+                        const gy = state.gorillas[hitG].y - 18;
+                        state.banana.active = false;
+                        state.banana.trail = [];
+
+                        recordAndPunchCrater(gx, gy + 8, 44, 32);
+                        state.gorillas[hitG].alive = false;
+                        spawnImpactEffects(gx, gy, true);
+                        audio.playExplosion(true);
+
+                        state.pendingOutcome = { type: 'GORILLA_HIT', defeated: hitG };
+                        state.outcomeTimer = 0.72;
+                        state.phase = 'EXPLOSION_WAIT';
+                        return;
+                    }
+
+                    // Building Terrain Alpha Hit Check
+                    if (
+                        ny >= 0 && (
+                            checkTerrainAlphaSolid(nx, ny) ||
+                            checkTerrainAlphaSolid(nx - 2, ny) ||
+                            checkTerrainAlphaSolid(nx + 2, ny)
+                        )
+                    ) {
+                        state.banana.active = false;
+                        state.banana.trail = [];
+
+                        recordAndPunchCrater(nx, ny, 21, 19);
+                        spawnImpactEffects(nx, ny, false);
+                        audio.playExplosion(false);
+
+                        state.pendingOutcome = { type: 'BUILDING_HIT' };
+                        state.outcomeTimer = 0.42;
+                        state.phase = 'EXPLOSION_WAIT';
+                        return;
+                    }
+                }
+                return;
+            }
+
+            if (state.phase === 'EXPLOSION_WAIT') {
+                state.outcomeTimer -= dt;
+                if (state.outcomeTimer <= 0) {
+                    if (state.pendingOutcome && state.pendingOutcome.type === 'GORILLA_HIT') {
+                        const defeated = state.pendingOutcome.defeated;
+                        const winner = 1 - defeated;
+                        state.scores[winner]++;
+                        state.victory = { winner, timer: 0 };
+                        state.phase = 'VICTORY_DANCE';
+                        audio.playVictoryFanfare();
+                        syncHUDAndControls();
+                    } else {
+                        endTurnNextPlayer();
+                    }
+                }
+                return;
+            }
+
+            if (state.phase === 'VICTORY_DANCE') {
+                state.victory.timer += dt;
+                const winG = state.gorillas[state.victory.winner];
+                const flapIdx = Math.floor(state.victory.timer / 0.18);
+                winG.pose = (flapIdx % 2 === 0) ? 'LEFT_UP' : 'RIGHT_UP';
+                winG.jumpOffset = Math.abs(Math.sin(state.victory.timer * 11)) * 14;
+
+                if (state.victory.timer >= 1.65) {
+                    winG.pose = 'IDLE';
+                    winG.jumpOffset = 0;
+                    if (state.scores[state.victory.winner] >= state.targetScore) {
+                        state.phase = 'MATCH_OVER';
+                        state.matchActive = false;
+                        showVictoryModal(state.victory.winner);
+                    } else {
+                        startNewRound(1 - state.victory.winner);
+                    }
+                }
+            }
+        }
+
+        function renderGame() {
+            const theme = getTheme();
+            const ctx = mainCtx;
+
+            ctx.save();
+            ctx.scale(view.dpr, view.dpr);
+
+            // 1. EDGE-TO-EDGE MULTI-STOP SKY GRADIENT (Fills 100% of screen width & height — ZERO BLACK BARS!)
+            const horizonScreenY = Math.max(view.cssH * 0.5, worldToScreen(0, SKYLINE_BOTTOM).y);
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonScreenY);
+            theme.skyStops.forEach(s => skyGrad.addColorStop(s.pos, s.color));
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, view.cssW, view.cssH);
+
+            // Fill below skyline horizon seamlessly with ground foundation color
+            if (horizonScreenY < view.cssH) {
+                ctx.fillStyle = theme.groundBg;
+                ctx.fillRect(0, horizonScreenY, view.cssW, view.cssH - horizonScreenY);
+            }
+
+            // 2. ENTER CAMERA WORLD TRANSFORM
+            const stageMidScreenX = view.cssW * 0.5;
+            const stageMidScreenY = (view.topSafeH + (view.cssH - view.bottomSafeH)) * 0.5;
+
+            ctx.save();
+            ctx.translate(stageMidScreenX, stageMidScreenY);
+            ctx.scale(view.scale, view.scale);
+            ctx.translate(-view.camX, -view.camY);
+
+            // 2a. Extended Twinkling Stars
+            if (theme.skyType === 'stars_synth' || theme.skyType === 'sunset' || theme.skyType === 'clouds_stars') {
+                const maxStarY = (theme.skyType === 'sunset') ? 210 : 340;
+                state.stars.forEach(st => {
+                    if (st.y > maxStarY) return;
+                    const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(state.animTime * st.speed + st.phase));
+                    ctx.fillStyle = `rgba(255, 255, 255, ${twinkle.toFixed(3)})`;
+                    ctx.fillRect(st.x, st.y, st.size, st.size);
+                });
+            }
+
+            // 2b. Drifting Clouds
+            if (!theme.isRetroEGA && theme.cloudColor !== 'transparent') {
+                ctx.fillStyle = theme.cloudColor;
+                state.clouds.forEach(c => {
+                    ctx.beginPath();
+                    ctx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+                    ctx.ellipse(c.x - c.w * 0.24, c.y + 4, c.w * 0.32, c.h * 0.4, 0, 0, Math.PI * 2);
+                    ctx.ellipse(c.x + c.w * 0.24, c.y + 4, c.w * 0.34, c.h * 0.42, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // 2c. Reactive Eye-Tracking Sun (Always positioned in visible upper sky!)
+            drawReactiveSunRemastered(ctx);
+
+            // 2d. Extended Distant Parallax City Silhouettes (Spans -650..+1610 so ultra-wide phones have zero edges)
+            if (!theme.isRetroEGA) {
+                ctx.fillStyle = theme.parallaxFar;
+                state.parallaxFar.forEach(b => {
+                    const topY = SKYLINE_BOTTOM - b.h;
+                    ctx.fillRect(b.x, topY, b.w, b.h);
+                    if (b.hasSpire) ctx.fillRect(b.x + b.w * 0.45, topY - 22, 3, 22);
+                });
+
+                ctx.fillStyle = theme.parallaxMid;
+                state.parallaxMid.forEach(b => {
+                    ctx.fillRect(b.x, SKYLINE_BOTTOM - b.h, b.w, b.h);
+                });
+
+                ctx.fillStyle = theme.parallaxWin;
+                state.parallaxMid.forEach(b => {
+                    b.dots.forEach(d => ctx.fillRect(d.x, d.y, 3, 4));
+                });
+            }
+
+            // 2e. Ambient Wind Motes (Turns into festive snowy flurries when Festive Mode is ON!)
+            if (!theme.isRetroEGA || state.festiveMode) {
+                ctx.fillStyle = state.festiveMode ? 'rgba(255, 255, 255, 0.82)' : theme.particleColor;
+                state.windMotes.forEach(m => {
+                    const r = state.festiveMode ? m.size * 1.15 : m.size;
+                    ctx.beginPath();
+                    ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // 2f. Destructible 960x540 Foreground Skyscrapers
+            ctx.drawImage(terrainCanvas, 0, 0);
+
+            // Extended Ground Foundation Strip across ultra-wide horizons
+            ctx.fillStyle = theme.groundBg;
+            ctx.fillRect(-800, SKYLINE_BOTTOM, WORLD_W + 1600, 500);
+            if (!theme.isRetroEGA) {
+                ctx.strokeStyle = theme.ui['--ui-border'];
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-800, SKYLINE_BOTTOM + 0.5);
+                ctx.lineTo(WORLD_W + 800, SKYLINE_BOTTOM + 0.5);
+                ctx.stroke();
+            }
+
+            // 2g. Touch Aim Ring, Radial Protractor & Wind-Aware Dotted Trajectory Preview
+            drawTouchAimAndTrajectoryWorld(ctx);
+
+            // 2h. Shaded Animated Gorillas (with optional Festive Santa Hats!)
+            for (let i = 0; i < 2; i++) {
+                if (state.gorillas[i].alive) drawGorillaRemastered(ctx, state.gorillas[i], i);
+            }
+
+            // 2i. Spinning Banana / Candy Cane & Ribbon Trail + Impact Particles
+            drawBananaAndTrailWorld(ctx);
+            drawParticlesWorld(ctx);
+
+            ctx.restore(); // Exit Camera World Space
+
+            // 3. SCREEN-SPACE OVERLAYS (Offscreen Altitude Marker & Thumb-Offset Floating Aim Pill)
+            drawOffscreenAltitudeIndicatorScreen(ctx);
+            drawFloatingTouchAimPillScreen(ctx);
+
+            ctx.restore();
+        }
+
+        function gameLoop(ts) {
+            if (!lastFrameTime) lastFrameTime = ts;
+            const dt = Math.min(0.05, (ts - lastFrameTime) / 1000);
+            lastFrameTime = ts;
+
+            updateGame(dt);
+            renderGame();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- 10. DIRECT ON-CANVAS TOUCH DRAG-TO-AIM + PINCH-ZOOM / PAN ---
+        function updateAimFromTouchDrag(clientX, clientY) {
+            const pIdx = state.currentPlayer;
+            const draft = state.draftShots[pIdx];
+
+            const dx = clientX - state.aimDrag.anchorScreenX;
+            const dy = state.aimDrag.anchorScreenY - clientY; // positive = up
+            const distPx = Math.hypot(dx, dy);
+
+            // Cancel zone check in Release-to-Fire mode (within 22px of gorilla)
+            state.aimDrag.cancelled = (state.touchFireMode === 'release' && distPx < 22);
+            if (state.aimDrag.cancelled) {
+                syncHUDAndControls();
+                return;
+            }
+
+            if (distPx < 8) return;
+
+            const forwardDx = (pIdx === 0) ? dx : -dx;
+            let effForward = forwardDx;
+            let effUp = dy;
+
+            if (effUp < -15 && effForward < 0) {
+                // Slingshot pull-back inversion
+                effForward = -effForward;
+                effUp = -effUp;
+            }
+
+            let angleDeg = Math.round((Math.atan2(effUp, effForward) * 180) / Math.PI);
+            angleDeg = Math.max(0, Math.min(175, angleDeg));
+
+            const maxDragSpan = Math.min(210, Math.max(135, Math.min(view.cssW, view.cssH) * 0.36));
+            const rawPower = Math.round(10 + (Math.min(distPx, maxDragSpan) / maxDragSpan) * 165);
+            const power = Math.max(5, Math.min(200, rawPower));
+
+            if (draft.angle !== angleDeg || draft.velocity !== power) {
+                draft.angle = angleDeg;
+                draft.velocity = power;
+                syncHUDAndControls();
+            }
+        }
+
+        mainCanvas.addEventListener('pointerdown', (e) => {
+            if (state.inMenu) return;
+            audio.unlock();
+            mainCanvas.setPointerCapture(e.pointerId);
+            state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            // Two-finger Pinch-to-Zoom gesture
+            if (state.pointers.size === 2) {
+                state.aimDrag.active = false;
+                state.panDrag.active = false;
+                const pts = Array.from(state.pointers.values());
+                state.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                state.pinchStartZoom = (view.mode === 'zoom') ? view.userZoomFactor : 1.0;
+                return;
+            }
+
+            // Single pointer: Check if human turn & near active gorilla (or general aim drag)
+            if (state.phase === 'INPUT') {
+                const g = state.gorillas[state.currentPlayer];
+                const gScr = worldToScreen(g.x, g.y - 24);
+                const distToGorilla = Math.hypot(e.clientX - gScr.x, e.clientY - gScr.y);
+
+                if (view.mode === 'fit' || distToGorilla <= 165) {
+                    state.aimDrag.active = true;
+                    state.aimDrag.pointerId = e.pointerId;
+                    state.aimDrag.anchorScreenX = gScr.x;
+                    state.aimDrag.anchorScreenY = gScr.y;
+                    state.aimDrag.fingerScreenX = e.clientX;
+                    state.aimDrag.fingerScreenY = e.clientY;
+                    state.aimDrag.cancelled = false;
+                    updateAimFromTouchDrag(e.clientX, e.clientY);
+                    return;
+                }
+            }
+
+            // Otherwise single-finger Camera Pan (when in Zoom mode)
+            if (view.mode === 'zoom') {
+                state.panDrag.active = true;
+                state.panDrag.pointerId = e.pointerId;
+                state.panDrag.lastX = e.clientX;
+                state.panDrag.lastY = e.clientY;
+            }
+        });
+
+        mainCanvas.addEventListener('pointermove', (e) => {
+            if (state.inMenu) return;
+            if (state.pointers.has(e.pointerId)) {
+                state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            }
+
+            // Pinch-to-Zoom update
+            if (state.pointers.size === 2 && state.pinchStartDist > 15) {
+                const pts = Array.from(state.pointers.values());
+                const curDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                const ratio = curDist / state.pinchStartDist;
+                const nextZoom = Math.max(1.0, Math.min(2.6, state.pinchStartZoom * ratio));
+
+                if (nextZoom <= 1.08) {
+                    view.mode = 'fit';
+                } else {
+                    view.mode = 'zoom';
+                    view.userZoomFactor = nextZoom;
+                }
+                syncCameraBadge();
+                return;
+            }
+
+            if (state.aimDrag.active && state.aimDrag.pointerId === e.pointerId) {
+                const g = state.gorillas[state.currentPlayer];
+                const gScr = worldToScreen(g.x, g.y - 24);
+                state.aimDrag.anchorScreenX = gScr.x;
+                state.aimDrag.anchorScreenY = gScr.y;
+                state.aimDrag.fingerScreenX = e.clientX;
+                state.aimDrag.fingerScreenY = e.clientY;
+                updateAimFromTouchDrag(e.clientX, e.clientY);
+                return;
+            }
+
+            if (state.panDrag.active && state.panDrag.pointerId === e.pointerId && view.mode === 'zoom') {
+                const dx = e.clientX - state.panDrag.lastX;
+                const dy = e.clientY - state.panDrag.lastY;
+                state.panDrag.lastX = e.clientX;
+                state.panDrag.lastY = e.clientY;
+                view.manualPanOffsetX -= dx / view.scale;
+                view.manualPanOffsetY -= dy / view.scale;
+                view.manualPanOffsetX = Math.max(-420, Math.min(420, view.manualPanOffsetX));
+                view.manualPanOffsetY = Math.max(-240, Math.min(180, view.manualPanOffsetY));
+            }
+        });
+
+        function handlePointerEnd(e) {
+            state.pointers.delete(e.pointerId);
+
+            if (state.aimDrag.active && state.aimDrag.pointerId === e.pointerId) {
+                const shouldReleaseFire = (state.touchFireMode === 'release' && !state.aimDrag.cancelled && state.phase === 'INPUT' && !state.inMenu);
+                state.aimDrag.active = false;
+                state.aimDrag.pointerId = null;
+
+                if (shouldReleaseFire) {
+                    const draft = state.draftShots[state.currentPlayer];
+                    fireBanana(draft.angle, draft.velocity);
+                }
+            }
+
+            if (state.panDrag.active && state.panDrag.pointerId === e.pointerId) {
+                state.panDrag.active = false;
+                state.panDrag.pointerId = null;
+            }
+        }
+
+        mainCanvas.addEventListener('pointerup', handlePointerEnd);
+        mainCanvas.addEventListener('pointercancel', handlePointerEnd);
+
+        // --- 11. MAIN MENU, TURN MANAGEMENT, HUD SYNC & KEYBOARD SHORTCUTS ---
+        let toastTimeout = null;
+        function hideTurnToast() {
+            const toast = document.getElementById('turnToast');
+            toast.classList.add('opacity-0', '-translate-y-2');
+            toast.classList.remove('opacity-100', 'translate-y-0');
+        }
+
+        function showTurnToast(text) {
+            if (state.inMenu) return;
+            const toast = document.getElementById('turnToast');
+            const toastTxt = document.getElementById('turnToastText');
+            toastTxt.textContent = text;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(hideTurnToast, 1750);
+        }
+
+        function endTurnNextPlayer() {
+            state.sun.shocked = false;
+            state.sun.shockSoundPlayed = false;
+            state.currentPlayer = 1 - state.currentPlayer;
+            view.manualPanOffsetX = 0;
+            view.manualPanOffsetY = 0;
+            beginTurn();
+        }
+
+        function beginTurn() {
+            state.aimDrag.active = false;
+            if (state.mode === '1P' && state.currentPlayer === 1) {
+                state.phase = 'CPU_THINKING';
+                state.cpuPlanned = computeAdaptiveCPUShot();
+                state.cpuTimer = 0.85;
+                state.cpuStep = 0;
+            } else {
+                state.phase = 'INPUT';
+                const activeName = state.currentPlayer === 0 ? state.p1Name : state.p2Name;
+                if (state.mode === '2P' && !state.inMenu) {
+                    showTurnToast(`${activeName.toUpperCase()}'S TURN — DRAG TO AIM`);
+                }
+            }
+            syncHUDAndControls();
+        }
+
+        function startNewRound(startingPlayer = 0) {
+            generateRoundSkyline();
+            state.currentPlayer = startingPlayer;
+            view.manualPanOffsetX = 0;
+            view.manualPanOffsetY = 0;
+            beginTurn();
+        }
+
+        // DOM Elements
+        const topHudBar = document.getElementById('topHudBar');
+        const bottomDeckWrapper = document.getElementById('bottomDeckWrapper');
+        const mainMenuOverlay = document.getElementById('mainMenuOverlay');
+        const btnMenuResume = document.getElementById('btnMenuResume');
+        const btnMenuResumeLabel = document.getElementById('btnMenuResumeLabel');
+        const menuConfigSummary = document.getElementById('menuConfigSummary');
+
+        const hudCardP1 = document.getElementById('hudCardP1');
+        const hudCardP2 = document.getElementById('hudCardP2');
+        const hudP1Name = document.getElementById('hudP1Name');
+        const hudP2Name = document.getElementById('hudP2Name');
+        const hudP1Score = document.getElementById('hudP1Score');
+        const hudP2Score = document.getElementById('hudP2Score');
+        const hudP1Shot = document.getElementById('hudP1Shot');
+        const hudP2Shot = document.getElementById('hudP2Shot');
+        const p1Dot = document.getElementById('p1Dot');
+        const p2Dot = document.getElementById('p2Dot');
+
+        const windArrowIcon = document.getElementById('windArrowIcon');
+        const windHudText = document.getElementById('windHudText');
+        const sliderAngle = document.getElementById('sliderAngle');
+        const sliderVelocity = document.getElementById('sliderVelocity');
+        const lblAngleVal = document.getElementById('lblAngleVal');
+        const lblVelVal = document.getElementById('lblVelVal');
+        const btnThrow = document.getElementById('btnThrow');
+        const hintSubtext = document.getElementById('hintSubtext');
+
+        function syncFestiveUI() {
+            const projEmoji = state.festiveMode ? '🍬' : '🍌';
+            const heroEmoji = state.festiveMode ? '🎅' : '🍌';
+
+            document.getElementById('throwProjEmoji').textContent = projEmoji;
+            document.getElementById('menuNewGameEmoji').textContent = projEmoji;
+            document.getElementById('victoryProjEmoji').textContent = projEmoji;
+            document.getElementById('menuHeroEmoji').textContent = heroEmoji;
+
+            const btnFestive = document.getElementById('btnToggleFestive');
+            const badge = document.getElementById('festiveStatusBadge');
+            btnFestive.classList.toggle('festive-active', state.festiveMode);
+            badge.textContent = state.festiveMode ? 'ON 🍬' : 'OFF';
+
+            updateMenuSummary();
+        }
+
+        function updateMenuSummary() {
+            const themeIcons = { sunset: '🌅', synthwave: '🌆', nordic: '🏔️', retro16: '🕹️', ega1991: '💾' };
+            const theme = getTheme();
+            const diffLabel = state.aiDifficulty.charAt(0).toUpperCase() + state.aiDifficulty.slice(1);
+            const modeLabel = (state.mode === '1P')
+                ? `🤖 1P vs CPU (${diffLabel})`
+                : '👥 2P Pass & Play';
+            const festiveTag = state.festiveMode ? ' • 🎅 Festive' : '';
+
+            menuConfigSummary.textContent = `${modeLabel} • ${themeIcons[state.themeId] || '🎨'} ${theme.name} • 🏆 First to ${state.targetScore}${festiveTag}`;
+
+            const canResume = state.matchActive && state.phase !== 'MATCH_OVER';
+            btnMenuResume.classList.toggle('hidden', !canResume);
+            if (canResume) {
+                btnMenuResumeLabel.textContent = `RESUME GAME (${state.scores[0]} – ${state.scores[1]})`;
+            }
+
+            // Toggle footer buttons in Settings Sheet based on whether user is on Main Menu or In-Game
+            document.getElementById('settingsFooterInGame').classList.toggle('hidden', state.inMenu);
+            document.getElementById('settingsFooterMenu').classList.toggle('hidden', !state.inMenu);
+        }
+
+        function setGameplayHUDVisible(visible) {
+            topHudBar.classList.toggle('hud-hidden', !visible);
+            bottomDeckWrapper.classList.toggle('hud-hidden', !visible);
+            requestAnimationFrame(() => resizeDisplayCanvas());
+        }
+
+        function openMainMenu() {
+            state.inMenu = true;
+            state.aimDrag.active = false;
+            hideTurnToast();
+            document.getElementById('settingsOverlay').classList.add('hidden-sheet');
+            document.getElementById('victoryModal').classList.add('hidden');
+            setGameplayHUDVisible(false);
+            updateMenuSummary();
+            mainMenuOverlay.classList.remove('menu-hidden');
+        }
+
+        function startNewGameFromMenu() {
+            audio.playTick();
+            state.inMenu = false;
+            state.matchActive = true;
+            state.scores = [0, 0];
+            mainMenuOverlay.classList.add('menu-hidden');
+            document.getElementById('settingsOverlay').classList.add('hidden-sheet');
+            document.getElementById('victoryModal').classList.add('hidden');
+            setGameplayHUDVisible(true);
+            startNewRound(0);
+            const projIcon = state.festiveMode ? '🍬' : '🍌';
+            showTurnToast(`DRAG NEAR GORILLA TO AIM • TAP THROW ${projIcon}`);
+        }
+
+        function resumeGameFromMenu() {
+            if (!state.matchActive || state.phase === 'MATCH_OVER') return;
+            audio.playTick();
+            state.inMenu = false;
+            mainMenuOverlay.classList.add('menu-hidden');
+            document.getElementById('settingsOverlay').classList.add('hidden-sheet');
+            setGameplayHUDVisible(true);
+            syncHUDAndControls();
+        }
+
+        function syncCameraBadge() {
+            document.getElementById('camModeLabel').textContent = view.mode === 'fit' ? 'Fit' : 'Zoom';
+        }
+
+        function syncHUDAndControls() {
+            const pIdx = state.currentPlayer;
+            const isHumanTurn = (state.phase === 'INPUT');
+
+            hudP1Name.textContent = state.p1Name;
+            hudP2Name.textContent = state.p2Name;
+            hudP1Score.textContent = String(state.scores[0]);
+            hudP2Score.textContent = String(state.scores[1]);
+
+            hudCardP1.classList.toggle('active-turn', pIdx === 0);
+            hudCardP2.classList.toggle('active-turn', pIdx === 1);
+            p1Dot.style.opacity = pIdx === 0 ? '1' : '0.3';
+            p2Dot.style.opacity = pIdx === 1 ? '1' : '0.3';
+
+            hudP1Shot.textContent = `${state.draftShots[0].angle}° • ${state.draftShots[0].velocity}`;
+            if (state.mode === '1P' && pIdx === 1 && state.phase === 'CPU_THINKING') {
+                const aTxt = state.cpuStep >= 1 ? `${state.cpuPlanned.angle}°` : '..';
+                const vTxt = state.cpuStep >= 2 ? `${state.cpuPlanned.velocity}` : '..';
+                hudP2Shot.textContent = `${aTxt} • ${vTxt}`;
+            } else {
+                hudP2Shot.textContent = `${state.draftShots[1].angle}° • ${state.draftShots[1].velocity}`;
+            }
+
+            // Wind HUD Pill
+            if (state.wind === 0) {
+                windArrowIcon.textContent = '•';
+                windHudText.textContent = 'Calm';
+            } else {
+                windArrowIcon.textContent = state.wind > 0 ? '→' : '←';
+                windHudText.textContent = `${Math.abs(state.wind)} mph`;
+            }
+
+            const curDraft = state.draftShots[pIdx];
+            sliderAngle.value = String(curDraft.angle);
+            sliderVelocity.value = String(curDraft.velocity);
+            lblAngleVal.textContent = `${curDraft.angle}°`;
+            lblVelVal.textContent = String(curDraft.velocity);
+
+            sliderAngle.disabled = !isHumanTurn;
+            sliderVelocity.disabled = !isHumanTurn;
+            btnThrow.disabled = !isHumanTurn;
+            document.querySelectorAll('.step-btn').forEach(b => b.disabled = !isHumanTurn);
+
+            if (hintSubtext) {
+                hintSubtext.textContent = state.touchFireMode === 'release'
+                    ? 'Drag & release on sky to fire!'
+                    : 'Drag on sky or use sliders, tap THROW';
+            }
+        }
+
+        // Bottom Sliders, Micro-Steppers & THROW Button
+        sliderAngle.addEventListener('input', () => {
+            if (state.phase !== 'INPUT' || state.inMenu) return;
+            state.draftShots[state.currentPlayer].angle = parseInt(sliderAngle.value, 10) || 0;
+            syncHUDAndControls();
+        });
+
+        sliderVelocity.addEventListener('input', () => {
+            if (state.phase !== 'INPUT' || state.inMenu) return;
+            state.draftShots[state.currentPlayer].velocity = parseInt(sliderVelocity.value, 10) || 5;
+            syncHUDAndControls();
+        });
+
+        document.querySelectorAll('.step-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (state.phase !== 'INPUT' || state.inMenu) return;
+                audio.playTick();
+                const d = state.draftShots[state.currentPlayer];
+                const step = parseInt(btn.dataset.step, 10);
+                if (btn.dataset.target === 'angle') {
+                    d.angle = Math.max(0, Math.min(180, d.angle + step));
+                } else {
+                    d.velocity = Math.max(5, Math.min(200, d.velocity + step));
+                }
+                syncHUDAndControls();
+            });
+        });
+
+        btnThrow.addEventListener('click', () => {
+            if (state.phase !== 'INPUT' || state.inMenu) return;
+            const d = state.draftShots[state.currentPlayer];
+            fireBanana(d.angle, d.velocity);
+        });
+
+        // Quick Camera Mode Toggle (`Overview Fit` <-> `Action Follow Zoom`)
+        document.getElementById('btnCamToggle').addEventListener('click', () => {
+            audio.playTick();
+            if (view.mode === 'fit') {
+                view.mode = 'zoom';
+                view.userZoomFactor = 1.65;
+            } else {
+                view.mode = 'fit';
+            }
+            view.manualPanOffsetX = 0;
+            view.manualPanOffsetY = 0;
+            syncCameraBadge();
+        });
+
+        // Main Menu & Return-to-Menu Wiring
+        document.getElementById('btnMenuNewGame').addEventListener('click', startNewGameFromMenu);
+        document.getElementById('btnMenuResume').addEventListener('click', resumeGameFromMenu);
+        document.getElementById('btnMenuSettings').addEventListener('click', () => {
+            openSettingsSheet();
+        });
+        document.getElementById('btnReturnMenu').addEventListener('click', () => {
+            audio.playTick();
+            openMainMenu();
+        });
+
+        // Desktop Keyboard Shortcuts (`Esc` = Menu, `ArrowUp/Down` = Angle, `ArrowLeft/Right` = Power, `Space`/`Enter` = Throw)
+        window.addEventListener('keydown', (e) => {
+            const settingsOpen = !document.getElementById('settingsOverlay').classList.contains('hidden-sheet');
+            const victoryOpen = !document.getElementById('victoryModal').classList.contains('hidden');
+
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                if (settingsOpen) {
+                    closeSettingsSheet();
+                } else if (!state.inMenu && !victoryOpen) {
+                    audio.playTick();
+                    openMainMenu();
+                } else if (state.inMenu && state.matchActive && state.phase !== 'MATCH_OVER') {
+                    resumeGameFromMenu();
+                }
+                return;
+            }
+
+            if (state.inMenu || settingsOpen || victoryOpen || state.phase !== 'INPUT') return;
+
+            const d = state.draftShots[state.currentPlayer];
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                d.angle = Math.min(180, d.angle + 1);
+                syncHUDAndControls();
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                d.angle = Math.max(0, d.angle - 1);
+                syncHUDAndControls();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                d.velocity = Math.min(200, d.velocity + 1);
+                syncHUDAndControls();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                d.velocity = Math.max(5, d.velocity - 1);
+                syncHUDAndControls();
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fireBanana(d.angle, d.velocity);
+            }
+        });
+
+        // --- 12. SLIDE-UP SETTINGS DRAWER & VICTORY MODAL WIRING ---
+        const settingsOverlay = document.getElementById('settingsOverlay');
+        function openSettingsSheet() {
+            audio.playTick();
+            updateMenuSummary();
+            settingsOverlay.classList.remove('hidden-sheet');
+        }
+        function closeSettingsSheet() {
+            audio.playTick();
+            settingsOverlay.classList.add('hidden-sheet');
+            updateMenuSummary();
+        }
+
+        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsSheet);
+        document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsSheet);
+        document.getElementById('btnResumeGame').addEventListener('click', closeSettingsSheet);
+        document.getElementById('btnDoneToMenu').addEventListener('click', closeSettingsSheet);
+        settingsOverlay.addEventListener('click', (e) => {
+            if (e.target === settingsOverlay) closeSettingsSheet();
+        });
+
+        // Festive Mode Toggle (Gorilla Santa Hats & Candy Canes!)
+        document.getElementById('btnToggleFestive').addEventListener('click', () => {
+            audio.playTick();
+            state.festiveMode = !state.festiveMode;
+            syncFestiveUI();
+        });
+
+        // Theme Chips (Instant Mid-Round Switching!)
+        document.querySelectorAll('#themeChips .chip-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                audio.playTick();
+                applyColorTemplate(btn.dataset.theme);
+                syncHUDAndControls();
+            });
+        });
+
+        // Touch Firing Style Chips
+        document.querySelectorAll('#touchModeChips .chip-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                audio.playTick();
+                state.touchFireMode = btn.dataset.touchmode;
+                document.querySelectorAll('#touchModeChips .chip-option').forEach(b => {
+                    b.classList.toggle('selected', b.dataset.touchmode === state.touchFireMode);
+                });
+                syncHUDAndControls();
+            });
+        });
+
+        // 1P vs 2P Pass & Play Chips
+        document.querySelectorAll('#modeChips .chip-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                audio.playTick();
+                const nextMode = btn.dataset.mode;
+                if (state.mode !== nextMode) {
+                    state.mode = nextMode;
+                    state.p2Name = (nextMode === '1P') ? 'CPU Kong' : 'Player 2';
+                    document.getElementById('aiDiffContainer').style.opacity = (nextMode === '1P') ? '1' : '0.4';
+                    document.querySelectorAll('#modeChips .chip-option').forEach(b => {
+                        b.classList.toggle('selected', b.dataset.mode === nextMode);
+                    });
+                    state.scores = [0, 0];
+                    if (state.inMenu) {
+                        state.matchActive = false;
+                        generateRoundSkyline();
+                        updateMenuSummary();
+                    } else {
+                        startNewRound(0);
+                    }
+                }
+            });
+        });
+
+        // CPU Difficulty Chips
+        document.querySelectorAll('#diffChips .chip-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                audio.playTick();
+                state.aiDifficulty = btn.dataset.diff;
+                document.querySelectorAll('#diffChips .chip-option').forEach(b => {
+                    b.classList.toggle('selected', b.dataset.diff === state.aiDifficulty);
+                });
+                updateMenuSummary();
+            });
+        });
+
+        // Planet Gravity Chips (Earth, Moon, Mars, Jupiter)
+        document.querySelectorAll('#gravityChips .chip-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                audio.playTick();
+                state.gravity = parseFloat(btn.dataset.grav) || 9.8;
+                document.querySelectorAll('#gravityChips .chip-option').forEach(b => {
+                    b.classList.toggle('selected', b === btn);
+                });
+            });
+        });
+
+        // Feature Toggles (Aim Arc, Audio FX, Target Score, Fullscreen)
+        const btnToggleAimArc = document.getElementById('btnToggleAimArc');
+        btnToggleAimArc.addEventListener('click', () => {
+            audio.playTick();
+            state.showAimGuide = !state.showAimGuide;
+            btnToggleAimArc.textContent = state.showAimGuide ? 'Aim Arc: ON' : 'Aim Arc: OFF';
+        });
+
+        const btnToggleSound = document.getElementById('btnToggleSound');
+        btnToggleSound.addEventListener('click', () => {
+            audio.enabled = !audio.enabled;
+            btnToggleSound.textContent = audio.enabled ? '🔊 FX: ON' : '🔇 FX: OFF';
+            if (audio.enabled) audio.playTick();
+        });
+
+        const btnCyclePoints = document.getElementById('btnCyclePoints');
+        const pointOptions = [1, 3, 5, 7];
+        btnCyclePoints.addEventListener('click', () => {
+            audio.playTick();
+            const nextIdx = (pointOptions.indexOf(state.targetScore) + 1) % pointOptions.length;
+            state.targetScore = pointOptions[nextIdx];
+            btnCyclePoints.textContent = `🏆 First to ${state.targetScore}`;
+            updateMenuSummary();
+        });
+
+        const btnFullscreen = document.getElementById('btnFullscreen');
+        btnFullscreen.addEventListener('click', () => {
+            audio.playTick();
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement && docEl.requestFullscreen) {
+                docEl.requestFullscreen().catch(() => {});
+            } else if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        document.getElementById('btnSettingsMainMenu').addEventListener('click', () => {
+            audio.playTick();
+            openMainMenu();
+        });
+
+        document.getElementById('btnMenuRerollSkyline').addEventListener('click', () => {
+            audio.playTick();
+            state.matchActive = false;
+            generateRoundSkyline();
+            updateMenuSummary();
+        });
+
+        document.getElementById('btnNewCity').addEventListener('click', () => {
+            audio.playTick();
+            closeSettingsSheet();
+            startNewRound(state.currentPlayer);
+        });
+
+        document.getElementById('btnResetMatch').addEventListener('click', () => {
+            audio.playTick();
+            state.scores = [0, 0];
+            state.matchActive = true;
+            closeSettingsSheet();
+            startNewRound(0);
+        });
+
+        // Victory Modal
+        const victoryModal = document.getElementById('victoryModal');
+        function showVictoryModal(winnerIdx) {
+            const winName = winnerIdx === 0 ? state.p1Name : state.p2Name;
+            document.getElementById('victoryTitle').textContent = `${winName.toUpperCase()} WINS!`;
+            document.getElementById('victoryScoreLine').textContent = `Final Match Score: ${state.scores[0]} – ${state.scores[1]}`;
+            victoryModal.classList.remove('hidden');
+        }
+
+        document.getElementById('btnPlayAgain').addEventListener('click', () => {
+            audio.playTick();
+            victoryModal.classList.add('hidden');
+            state.inMenu = false;
+            state.matchActive = true;
+            state.scores = [0, 0];
+            setGameplayHUDVisible(true);
+            startNewRound(0);
+        });
+
+        document.getElementById('btnVictoryMainMenu').addEventListener('click', () => {
+            audio.playTick();
+            state.matchActive = false;
+            openMainMenu();
+        });
+
+        // --- 12b. ABOUT, DISCLAIMER & DEVELOPER CONTACT MODAL ---
+        // Update your real contact email right here before publishing!
+        const DEVELOPER_CONTACT = {
+            email: 'stuurdeonmail@gmail.com',
+            subject: 'Banana Artillery — Feedback'
+        };
+
+        const aboutModal = document.getElementById('aboutModal');
+        const aboutEmailText = document.getElementById('aboutEmailText');
+        const aboutMailtoLink = document.getElementById('aboutMailtoLink');
+        const copyEmailLabel = document.getElementById('copyEmailLabel');
+        let copyEmailResetTimer = null;
+
+        function syncContactDetails() {
+            aboutEmailText.textContent = DEVELOPER_CONTACT.email;
+            aboutMailtoLink.href = `mailto:${DEVELOPER_CONTACT.email}?subject=${encodeURIComponent(DEVELOPER_CONTACT.subject)}`;
+        }
+
+        function openAboutModal() {
+            audio.playTick();
+            syncContactDetails();
+            document.getElementById('aboutHeroEmoji').textContent = state.festiveMode ? '🎅' : '🍌';
+            copyEmailLabel.textContent = 'Copy Email';
+            aboutModal.classList.remove('hidden');
+        }
+
+        function closeAboutModal() {
+            audio.playTick();
+            aboutModal.classList.add('hidden');
+        }
+
+        function copyDeveloperEmail() {
+            audio.playTick();
+            const tempArea = document.createElement('textarea');
+            tempArea.value = DEVELOPER_CONTACT.email;
+            tempArea.setAttribute('readonly', '');
+            tempArea.style.position = 'fixed';
+            tempArea.style.top = '-9999px';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.focus();
+            tempArea.select();
+            tempArea.setSelectionRange(0, tempArea.value.length);
+
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
+            }
+            document.body.removeChild(tempArea);
+
+            copyEmailLabel.textContent = ok ? '✓ Copied!' : 'Select Above';
+            clearTimeout(copyEmailResetTimer);
+            copyEmailResetTimer = setTimeout(() => {
+                copyEmailLabel.textContent = 'Copy Email';
+            }, 2200);
+        }
+
+        document.getElementById('btnOpenAbout').addEventListener('click', openAboutModal);
+        document.getElementById('btnCloseAbout').addEventListener('click', closeAboutModal);
+        document.getElementById('btnDismissAbout').addEventListener('click', closeAboutModal);
+        document.getElementById('btnCopyEmail').addEventListener('click', copyDeveloperEmail);
+
+        aboutModal.addEventListener('click', (e) => {
+            if (e.target === aboutModal) closeAboutModal();
+        });
+
+        // Allow Escape key to dismiss the About modal cleanly before main menu handlers
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !aboutModal.classList.contains('hidden')) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                closeAboutModal();
+            }
+        }, true);
+
+        // --- 13. INITIALIZE MOBILE-FIRST ENGINE ON MAIN MENU ---
+        window.onload = function () {
+            initAtmosphericProps();
+            applyColorTemplate('sunset');
+            syncFestiveUI();
+            generateRoundSkyline();
+            openMainMenu();
+            resizeDisplayCanvas();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
