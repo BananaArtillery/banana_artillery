@@ -128,7 +128,7 @@
             image-rendering: crisp-edges;
         }
 
-        /* Tactile Mobile Buttons (40px-44px+ target) */
+        /* Tactile Mobile Buttons */
         .btn-touch {
             min-height: 42px;
             min-width: 42px;
@@ -193,7 +193,7 @@
             box-shadow: 0 0 16px var(--ui-glow);
         }
 
-        /* Fat Thumb-Friendly Range Sliders */
+        /* Thumb-Friendly Range Sliders */
         input[type="range"].mobile-slider {
             -webkit-appearance: none;
             appearance: none;
@@ -279,7 +279,7 @@
             transform: scale(0.95) translateY(14px);
         }
 
-        /* Landscape Mobile Low-Profile Split Corner HUD (`max-height: 520px` and landscape) */
+        /* Landscape Mobile Low-Profile Split Corner HUD */
         @media (orientation: landscape) and (max-height: 520px) {
             #topHudBar {
                 padding-top: calc(var(--sat) + 4px);
@@ -382,7 +382,7 @@
 <body>
 
     <div id="stageContainer">
-        <!-- Full-Viewport Scalable HiDPI Game Canvas (Zero Black Bars) -->
+        <!-- Full-Viewport Scalable HiDPI Game Canvas -->
         <canvas id="gameCanvas" tabindex="0" aria-label="Banana Artillery Scalable Touchscreen Canvas"></canvas>
 
         <!-- TOP FLOATING SAFE-AREA HUD BAR -->
@@ -450,13 +450,12 @@
             </div>
         </div>
 
-        <!-- ADAPTIVE BOTTOM THUMB DECK (Portrait Card / Landscape Split Floating Corners) -->
+        <!-- ADAPTIVE BOTTOM THUMB DECK -->
         <section id="bottomDeckWrapper" class="hud-hidden pointer-events-none absolute bottom-0 inset-x-0 z-20 flex justify-center">
             <div id="bottomDeckCard" class="pointer-events-auto glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4">
 
                 <!-- Angle & Velocity Touch Sliders + 44px Micro-Steppers -->
                 <div id="slidersCluster" class="flex-1 flex flex-col gap-2">
-                    <!-- Angle Row -->
                     <div class="flex items-center gap-2">
                         <div class="w-16 sm:w-20 flex flex-col leading-tight shrink-0">
                             <span class="text-[10px] uppercase tracking-wider font-semibold opacity-75">Angle</span>
@@ -467,7 +466,6 @@
                         <button type="button" data-target="angle" data-step="1" class="step-btn btn-touch rounded-xl font-bold text-lg flex items-center justify-center shrink-0" aria-label="Increase Angle">+</button>
                     </div>
 
-                    <!-- Power / Velocity Row -->
                     <div class="flex items-center gap-2">
                         <div class="w-16 sm:w-20 flex flex-col leading-tight shrink-0">
                             <span class="text-[10px] uppercase tracking-wider font-semibold opacity-75">Power</span>
@@ -495,7 +493,6 @@
         <!-- MAIN MENU OVERLAY -->
         <div id="mainMenuOverlay" class="fixed inset-0 z-30 bg-black/45 backdrop-blur-[3px] flex flex-col items-center justify-between p-4"
              style="padding-top: calc(var(--sat) + 16px); padding-bottom: calc(var(--sab) + 14px);">
-            <!-- Top spacer keeps the menu card centered while preventing overlap with the footer on landscape phones -->
             <div class="h-5 shrink-0" aria-hidden="true"></div>
 
             <div id="mainMenuCard" class="glass-panel rounded-3xl w-full max-w-md p-6 sm:p-8 text-center border-2 max-h-[82dvh] overflow-y-auto my-auto"
@@ -566,7 +563,7 @@
                 </div>
 
                 <div class="space-y-4 text-sm">
-                    <!-- 1. Festive Mode Banner Toggle (Santa Hats & Candy Canes) -->
+                    <!-- 1. Festive Mode Banner Toggle -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
                             Seasonal Special
@@ -680,7 +677,7 @@
                         </div>
                     </div>
 
-                    <!-- 6. Quick Feature Toggles (Aim Arc, Audio FX, Fullscreen, Points) -->
+                    <!-- 6. Quick Feature Toggles -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                         <button id="btnToggleAimArc" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
                             Aim Arc: ON
@@ -756,7 +753,6 @@
             <div id="aboutCard" class="glass-panel rounded-3xl w-full max-w-md p-5 sm:p-6 border-2 max-h-[85dvh] overflow-y-auto text-left"
                  style="background: var(--ui-surface-solid); border-color: var(--ui-accent); touch-action: pan-y;">
 
-                <!-- Modal Header -->
                 <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b" style="border-color: var(--ui-border);">
                     <div class="flex items-center gap-3 min-w-0">
                         <div id="aboutHeroEmoji" class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0 border"
@@ -775,7 +771,6 @@
                     </button>
                 </div>
 
-                <!-- Body Copy: About, Legal Disclaimer & Privacy -->
                 <div class="space-y-3.5 text-xs sm:text-sm leading-relaxed">
                     <div class="rounded-2xl p-3.5 border" style="background: rgba(0, 0, 0, 0.25); border-color: var(--ui-border);">
                         <h3 class="display-font font-bold text-xs uppercase tracking-wider mb-1" style="color: var(--ui-muted);">
@@ -798,7 +793,6 @@
                         </p>
                     </div>
 
-                    <!-- Contact Section -->
                     <div class="rounded-2xl p-3.5 border" style="background: rgba(0, 0, 0, 0.25); border-color: var(--ui-border);">
                         <h3 class="display-font font-bold text-xs uppercase tracking-wider mb-1" style="color: var(--ui-muted);">
                             Contact &amp; Feedback
@@ -825,7 +819,6 @@
                     </div>
                 </div>
 
-                <!-- Modal Footer -->
                 <button id="btnDismissAbout" type="button" class="btn-touch rounded-2xl w-full py-2.5 mt-4 text-xs sm:text-sm font-bold display-font tracking-wider">
                     CLOSE
                 </button>
@@ -834,16 +827,6 @@
     </div>
 
     <script>
-        /**
-         * ============================================================================
-         * BANANA ARTILLERY — MOBILE & DESKTOP EDITION (iOS / ANDROID / WINDOWS 11)
-         * ============================================================================
-         * - Built directly on the first Remastered engine (gorillas_remastered_2.html)
-         * - Playful Main Menu ("New Game", "Settings", contextual "Resume Game") + Return to Menu
-         * - Festive Mode toggle: Gorilla Santa Hats & Spinning Peppermint Candy Canes
-         * - Scalable HiDPI Viewport, 5 Live Color Templates, Direct Touch Drag-to-Aim
-         */
-
         // --- 0. DYNAMIC PWA ICON & INLINE MANIFEST FOR iOS / ANDROID HOME SCREEN ---
         (function injectMobilePWAAssets() {
             try {
@@ -852,7 +835,6 @@
                 iconCanvas.height = 192;
                 const ictx = iconCanvas.getContext('2d');
 
-                // Sunset icon background
                 const g = ictx.createLinearGradient(0, 0, 0, 192);
                 g.addColorStop(0, '#171238');
                 g.addColorStop(0.55, '#9c3d54');
@@ -860,13 +842,11 @@
                 ictx.fillStyle = g;
                 ictx.fillRect(0, 0, 192, 192);
 
-                // Skyline silhouettes
                 ictx.fillStyle = '#1e1633';
                 ictx.fillRect(14, 96, 42, 96);
                 ictx.fillRect(62, 72, 54, 120);
                 ictx.fillRect(122, 86, 56, 106);
 
-                // Glowing banana crescent
                 ictx.fillStyle = '#fde047';
                 ictx.beginPath();
                 ictx.arc(96, 76, 36, -Math.PI * 0.15, Math.PI * 0.85, false);
@@ -903,7 +883,6 @@
             } catch (e) {}
         })();
 
-        // Logical World Battlefield Constants (960x540 core world space)
         const WORLD_W = 960;
         const WORLD_H = 540;
         const SKYLINE_BOTTOM = 508;
@@ -1325,6 +1304,93 @@
                 } catch (e) {}
             }
 
+            playMatchWinCheer() {
+                this.haptic([35, 30, 55, 30, 95]);
+                if (!this.enabled) return;
+                this.unlock();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const chordNotes = [
+                        { freq: 392.00, t: 0.00, dur: 0.14 },
+                        { freq: 493.88, t: 0.11, dur: 0.14 },
+                        { freq: 587.33, t: 0.22, dur: 0.15 },
+                        { freq: 783.99, t: 0.35, dur: 0.46 }
+                    ];
+                    chordNotes.forEach(n => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(n.freq, now + n.t);
+                        gain.gain.setValueAtTime(0.11, now + n.t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.dur);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + n.t);
+                        osc.stop(now + n.t + n.dur + 0.02);
+                    });
+
+                    if (this.noiseBuffer) {
+                        const cheer = this.ctx.createBufferSource();
+                        cheer.buffer = this.noiseBuffer;
+                        const bp = this.ctx.createBiquadFilter();
+                        bp.type = 'bandpass';
+                        bp.frequency.setValueAtTime(1150, now + 0.22);
+                        bp.frequency.exponentialRampToValueAtTime(1950, now + 0.8);
+                        bp.Q.value = 0.85;
+                        const cGain = this.ctx.createGain();
+                        cGain.gain.setValueAtTime(0.001, now + 0.2);
+                        cGain.gain.linearRampToValueAtTime(0.13, now + 0.45);
+                        cGain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+                        cheer.connect(bp);
+                        bp.connect(cGain);
+                        cGain.connect(this.ctx.destination);
+                        cheer.start(now + 0.2);
+                        cheer.stop(now + 1.2);
+                    }
+                } catch (e) {}
+            }
+
+            playMatchLoseWahWah() {
+                this.haptic([60, 50, 120]);
+                if (!this.enabled) return;
+                this.unlock();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const wahSteps = [
+                        { startF: 311.13, endF: 293.66, offset: 0.00, dur: 0.26 },
+                        { startF: 293.66, endF: 277.18, offset: 0.28, dur: 0.26 },
+                        { startF: 277.18, endF: 185.00, offset: 0.56, dur: 0.62 }
+                    ];
+                    wahSteps.forEach(w => {
+                        const osc = this.ctx.createOscillator();
+                        const filter = this.ctx.createBiquadFilter();
+                        const gain = this.ctx.createGain();
+
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(w.startF, now + w.offset);
+                        osc.frequency.exponentialRampToValueAtTime(w.endF, now + w.offset + w.dur);
+
+                        filter.type = 'lowpass';
+                        filter.Q.value = 3.2;
+                        filter.frequency.setValueAtTime(340, now + w.offset);
+                        filter.frequency.exponentialRampToValueAtTime(1150, now + w.offset + w.dur * 0.45);
+                        filter.frequency.exponentialRampToValueAtTime(320, now + w.offset + w.dur);
+
+                        gain.gain.setValueAtTime(0.001, now + w.offset);
+                        gain.gain.linearRampToValueAtTime(0.11, now + w.offset + w.dur * 0.18);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + w.offset + w.dur);
+
+                        osc.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + w.offset);
+                        osc.stop(now + w.offset + w.dur + 0.03);
+                    });
+                } catch (e) {}
+            }
+
             playVictoryFanfare() {
                 if (!this.enabled) return;
                 this.unlock();
@@ -1384,9 +1450,402 @@
 
         const audio = new MobileAudioEngine();
 
-        // Unlock Web Audio reliably on first iOS/Android pointer/touch gesture anywhere
         ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
             window.addEventListener(evt, () => audio.unlock(), { passive: true, once: false });
+        });
+
+        // --- 2b. OPTION C HYBRID SOUNDTRACK (256-STEP SCENE TRACKS + GRAVITY SHIFTS) ---
+        function expand256Track(base16, overrides = {}, isFreq = false) {
+            const steps = [];
+            for (let bar = 0; bar < 16; bar++) {
+                const ov = overrides[bar];
+                for (let s = 0; s < 16; s++) {
+                    if (typeof ov === 'function') {
+                        steps.push(ov(base16[s], s, bar));
+                    } else if (Array.isArray(ov)) {
+                        steps.push(ov[s]);
+                    } else {
+                        steps.push(base16[s]);
+                    }
+                }
+            }
+            return isFreq ? steps : steps.map(v => (v ? 1 : 0));
+        }
+
+        function shiftTrackNotes(freqs, semitones) {
+            const mult = Math.pow(2, semitones / 12);
+            return freqs.map(f => (f ? +(f * mult).toFixed(2) : 0));
+        }
+
+        const HYBRID_GRAVITY_SHIFTS = {
+            9.8:  { id: 'earth',   tempoMult: 1.00, cutoffMult: 1.00, bassMult: 1.00 },
+            1.6:  { id: 'moon',    tempoMult: 0.80, cutoffMult: 0.78, bassMult: 0.96 },
+            3.7:  { id: 'mars',    tempoMult: 1.16, cutoffMult: 1.24, bassMult: 1.04 },
+            24.8: { id: 'jupiter', tempoMult: 0.86, cutoffMult: 0.58, bassMult: 0.50 }
+        };
+
+        const SUNSET_16 = {
+            kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+            hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+            bass: [98.00, 0, 0, 0, 146.83, 0, 0, 0, 87.31, 0, 0, 0, 130.81, 0, 0, 0],
+            lead: [392.00, 0, 0, 493.88, 587.33, 0, 0, 0, 349.23, 0, 0, 440.00, 523.25, 0, 0, 0]
+        };
+
+        const SYNTHWAVE_16 = {
+            kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0],
+            snare:[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+            hat:  [0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0],
+            bass: [82.41, 0, 0, 123.47, 0, 0, 110.00, 0, 73.42, 0, 0, 110.00, 0, 98.00, 0, 0],
+            lead: [493.88, 0, 0, 587.33, 0, 523.25, 0, 0, 440.00, 0, 0, 554.37, 0, 493.88, 0, 0]
+        };
+
+        const NORDIC_16 = {
+            kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+            hat:  [0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1],
+            bass: [110.00, 0, 0, 164.81, 0, 0, 196.00, 0, 98.00, 0, 0, 146.83, 0, 0, 174.61, 0],
+            lead: [440.00, 0, 523.25, 659.25, 783.99, 659.25, 523.25, 0, 392.00, 0, 493.88, 587.33, 698.46, 587.33, 493.88, 0]
+        };
+
+        const RETRO16_16 = {
+            kick: [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1],
+            snare:[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+            hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+            bass: [130.81, 0, 196.00, 0, 146.83, 0, 220.00, 0, 164.81, 0, 246.94, 0, 130.81, 146.83, 164.81, 196.00],
+            lead: [523.25, 659.25, 783.99, 0, 587.33, 783.99, 880.00, 783.99, 659.25, 783.99, 987.77, 0, 783.99, 659.25, 587.33, 523.25]
+        };
+
+        const EGA1991_16 = {
+            kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0],
+            snare:[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+            hat:  [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1],
+            bass: [146.83, 0, 146.83, 0, 220.00, 0, 196.00, 0, 164.81, 0, 164.81, 0, 246.94, 0, 220.00, 196.00],
+            lead: [587.33, 0, 739.99, 880.00, 739.99, 0, 587.33, 0, 659.25, 0, 783.99, 987.77, 880.00, 783.99, 739.99, 587.33]
+        };
+
+        const HYBRID_SCENE_TRACKS = {
+            sunset: {
+                baseBpm: 94, bassType: 'sine', leadType: 'triangle', cutoff: 1050,
+                kick: expand256Track(SUNSET_16.kick, {
+                    7: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+                    15: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0]
+                }),
+                snare: expand256Track(Array(16).fill(0), {
+                    15: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+                }),
+                hat: expand256Track(SUNSET_16.hat, {
+                    3: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0],
+                    11: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
+                }),
+                bass: expand256Track(SUNSET_16.bass, {
+                    3: shiftTrackNotes(SUNSET_16.bass, 2),
+                    7: shiftTrackNotes(SUNSET_16.bass, 5),
+                    11: shiftTrackNotes(SUNSET_16.bass, 2),
+                    15: shiftTrackNotes(SUNSET_16.bass, -2)
+                }, true),
+                lead: expand256Track(SUNSET_16.lead, {
+                    3: shiftTrackNotes(SUNSET_16.lead, 2),
+                    6: shiftTrackNotes(SUNSET_16.lead, 5),
+                    7: [587.33, 0, 0, 523.25, 493.88, 0, 0, 0, 440.00, 0, 0, 392.00, 349.23, 0, 0, 0],
+                    11: shiftTrackNotes(SUNSET_16.lead, 2),
+                    14: shiftTrackNotes(SUNSET_16.lead, 5),
+                    15: [523.25, 0, 0, 493.88, 440.00, 0, 0, 0, 392.00, 0, 0, 0, 0, 0, 0, 0]
+                }, true)
+            },
+            synthwave: {
+                baseBpm: 106, bassType: 'triangle', leadType: 'sawtooth', cutoff: 1280,
+                kick: expand256Track(SYNTHWAVE_16.kick, {
+                    7: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+                    15: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+                }),
+                snare: expand256Track(SYNTHWAVE_16.snare, {
+                    7: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
+                    15: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
+                }),
+                hat: expand256Track(SYNTHWAVE_16.hat, {
+                    7: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0],
+                    15: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0]
+                }),
+                bass: expand256Track(SYNTHWAVE_16.bass, {
+                    3: shiftTrackNotes(SYNTHWAVE_16.bass, 2),
+                    7: [82.41, 0, 0, 98.00, 0, 0, 87.31, 0, 73.42, 0, 0, 82.41, 0, 0, 0, 0],
+                    11: shiftTrackNotes(SYNTHWAVE_16.bass, 3),
+                    15: [82.41, 0, 0, 110.00, 0, 0, 98.00, 0, 73.42, 0, 0, 82.41, 0, 0, 0, 0]
+                }, true),
+                lead: expand256Track(SYNTHWAVE_16.lead, {
+                    3: shiftTrackNotes(SYNTHWAVE_16.lead, 2),
+                    7: [587.33, 0, 0, 523.25, 0, 493.88, 0, 0, 440.00, 0, 0, 392.00, 0, 0, 0, 0],
+                    11: shiftTrackNotes(SYNTHWAVE_16.lead, 3),
+                    15: [554.37, 0, 0, 493.88, 0, 440.00, 0, 0, 392.00, 0, 0, 440.00, 0, 0, 0, 0]
+                }, true)
+            },
+            nordic: {
+                baseBpm: 104, bassType: 'triangle', leadType: 'sine', cutoff: 1320,
+                kick: expand256Track(NORDIC_16.kick, {
+                    7: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
+                    15: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0]
+                }),
+                snare: expand256Track(Array(16).fill(0), {
+                    7: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+                    15: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+                }),
+                hat: expand256Track(NORDIC_16.hat),
+                bass: expand256Track(NORDIC_16.bass, {
+                    3: shiftTrackNotes(NORDIC_16.bass, 3),
+                    7: shiftTrackNotes(NORDIC_16.bass, 5),
+                    11: shiftTrackNotes(NORDIC_16.bass, 3),
+                    15: shiftTrackNotes(NORDIC_16.bass, 7)
+                }, true),
+                lead: expand256Track(NORDIC_16.lead, {
+                    2: shiftTrackNotes(NORDIC_16.lead, 2),
+                    3: shiftTrackNotes(NORDIC_16.lead, 3),
+                    6: shiftTrackNotes(NORDIC_16.lead, 2),
+                    7: [783.99, 0, 698.46, 659.25, 587.33, 523.25, 493.88, 0, 440.00, 0, 493.88, 523.25, 587.33, 659.25, 783.99, 0],
+                    10: shiftTrackNotes(NORDIC_16.lead, 2),
+                    11: shiftTrackNotes(NORDIC_16.lead, 3),
+                    14: shiftTrackNotes(NORDIC_16.lead, 5),
+                    15: [880.00, 0, 783.99, 698.46, 659.25, 587.33, 523.25, 0, 493.88, 0, 440.00, 0, 392.00, 0, 0, 0]
+                }, true)
+            },
+            retro16: {
+                baseBpm: 122, bassType: 'square', leadType: 'square', cutoff: 1850,
+                kick: expand256Track(RETRO16_16.kick, {
+                    7: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1],
+                    15: [1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+                }),
+                snare: expand256Track(RETRO16_16.snare, {
+                    7: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1],
+                    15: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1]
+                }),
+                hat: expand256Track(RETRO16_16.hat),
+                bass: expand256Track(RETRO16_16.bass, {
+                    3: shiftTrackNotes(RETRO16_16.bass, 5),
+                    7: shiftTrackNotes(RETRO16_16.bass, 7),
+                    11: shiftTrackNotes(RETRO16_16.bass, 5),
+                    15: [130.81, 0, 164.81, 0, 196.00, 0, 246.94, 0, 261.63, 0, 246.94, 220.00, 196.00, 164.81, 146.83, 130.81]
+                }, true),
+                lead: expand256Track(RETRO16_16.lead, {
+                    3: shiftTrackNotes(RETRO16_16.lead, 5),
+                    7: [1046.50, 987.77, 880.00, 783.99, 659.25, 587.33, 523.25, 0, 587.33, 659.25, 783.99, 0, 880.00, 783.99, 659.25, 587.33],
+                    11: shiftTrackNotes(RETRO16_16.lead, 5),
+                    15: [1046.50, 0, 987.77, 880.00, 783.99, 0, 880.00, 987.77, 1046.50, 0, 783.99, 0, 659.25, 0, 587.33, 523.25]
+                }, true)
+            },
+            ega1991: {
+                baseBpm: 124, bassType: 'triangle', leadType: 'square', cutoff: 1650,
+                kick: expand256Track(EGA1991_16.kick, {
+                    7: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1],
+                    15: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1]
+                }),
+                snare: expand256Track(EGA1991_16.snare, {
+                    7: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1],
+                    15: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1]
+                }),
+                hat: expand256Track(EGA1991_16.hat),
+                bass: expand256Track(EGA1991_16.bass, {
+                    3: shiftTrackNotes(EGA1991_16.bass, 5),
+                    7: shiftTrackNotes(EGA1991_16.bass, 7),
+                    11: shiftTrackNotes(EGA1991_16.bass, 5),
+                    15: shiftTrackNotes(EGA1991_16.bass, 7)
+                }, true),
+                lead: expand256Track(EGA1991_16.lead, {
+                    3: shiftTrackNotes(EGA1991_16.lead, 5),
+                    7: [1174.66, 0, 987.77, 880.00, 783.99, 0, 739.99, 0, 659.25, 0, 587.33, 0, 523.25, 0, 493.88, 587.33],
+                    11: shiftTrackNotes(EGA1991_16.lead, 5),
+                    15: [1174.66, 987.77, 880.00, 783.99, 739.99, 659.25, 587.33, 0, 739.99, 880.00, 987.77, 1174.66, 987.77, 880.00, 739.99, 587.33]
+                }, true)
+            }
+        };
+
+        class HybridSceneMusicEngine {
+            constructor(audioEngine) {
+                this.audio = audioEngine;
+                this.timerId = null;
+                this.step = 0;
+                this.running = false;
+                this.activeSceneId = null;
+                this.activeGravKey = null;
+            }
+
+            getGravityShift(gravVal) {
+                const keys = [9.8, 1.6, 3.7, 24.8];
+                let nearest = 9.8;
+                let bestDiff = Infinity;
+                for (const k of keys) {
+                    const diff = Math.abs(Number(gravVal) - k);
+                    if (diff < bestDiff) {
+                        bestDiff = diff;
+                        nearest = k;
+                    }
+                }
+                return HYBRID_GRAVITY_SHIFTS[nearest];
+            }
+
+            hitKick(ctx, now, heavy) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(heavy ? 110 : 135, now);
+                osc.frequency.exponentialRampToValueAtTime(heavy ? 28 : 38, now + (heavy ? 0.20 : 0.13));
+                gain.gain.setValueAtTime(heavy ? 0.14 : 0.10, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.22 : 0.15));
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + (heavy ? 0.23 : 0.16));
+            }
+
+            hitSnare(ctx, now) {
+                if (!this.audio.noiseBuffer) return;
+                const src = ctx.createBufferSource();
+                src.buffer = this.audio.noiseBuffer;
+                const bp = ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.setValueAtTime(1650, now);
+                bp.Q.value = 1.1;
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.045, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+                src.connect(bp);
+                bp.connect(gain);
+                gain.connect(ctx.destination);
+                src.start(now);
+                src.stop(now + 0.095);
+            }
+
+            hitHat(ctx, now, soft) {
+                if (!this.audio.noiseBuffer) return;
+                const src = ctx.createBufferSource();
+                src.buffer = this.audio.noiseBuffer;
+                const hp = ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.setValueAtTime(6800, now);
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(soft ? 0.014 : 0.022, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+                src.connect(hp);
+                hp.connect(gain);
+                gain.connect(ctx.destination);
+                src.start(now);
+                src.stop(now + 0.042);
+            }
+
+            hitVoice(ctx, now, freq, type, cutoff, dur, peak, detune = 0) {
+                if (!freq) return;
+                const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (detune) osc.detune.setValueAtTime(detune, now);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(Math.max(240, cutoff), now);
+                filter.Q.value = 2.2;
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+            }
+
+            playStep(scene, gravShift, idx, stepSec) {
+                const ctx = this.audio.ctx;
+                if (!this.audio.enabled || !ctx || ctx.state !== 'running') return;
+                try {
+                    const now = ctx.currentTime;
+                    const isHeavy = gravShift.id === 'jupiter';
+                    const isMoon = gravShift.id === 'moon';
+                    const isChaotic = scene === HYBRID_SCENE_TRACKS.synthwave;
+
+                    if (scene.kick[idx]) this.hitKick(ctx, now, isHeavy);
+                    if (scene.snare[idx]) this.hitSnare(ctx, now);
+                    if (scene.hat[idx]) this.hitHat(ctx, now, isMoon);
+
+                    const bassF = scene.bass[idx];
+                    if (bassF) {
+                        this.hitVoice(
+                            ctx, now,
+                            bassF * gravShift.bassMult,
+                            scene.bassType,
+                            scene.cutoff * gravShift.cutoffMult * 0.65,
+                            stepSec * (isMoon ? 2.1 : 1.35),
+                            isHeavy ? 0.09 : 0.055,
+                            isChaotic ? ((idx % 4 === 0) ? 4 : -4) : 0
+                        );
+                    }
+
+                    const leadF = scene.lead[idx];
+                    if (leadF) {
+                        this.hitVoice(
+                            ctx, now,
+                            leadF,
+                            scene.leadType,
+                            scene.cutoff * gravShift.cutoffMult,
+                            stepSec * (isMoon ? 2.2 : 1.15),
+                            isMoon ? 0.032 : (isChaotic ? 0.022 : 0.028),
+                            isChaotic ? ((idx % 4 === 0) ? 5 : -5) : 0
+                        );
+                    }
+                } catch (e) {}
+            }
+
+            clearTimer() {
+                if (this.timerId) {
+                    clearInterval(this.timerId);
+                    this.timerId = null;
+                }
+                this.running = false;
+            }
+
+            sync(themeId, gravityVal, fxEnabled) {
+                if (!fxEnabled) {
+                    this.clearTimer();
+                    return;
+                }
+                const scene = HYBRID_SCENE_TRACKS[themeId] || HYBRID_SCENE_TRACKS.sunset;
+                const gravShift = this.getGravityShift(gravityVal);
+                const contextKey = `${themeId}|${gravShift.id}`;
+
+                if (this.running && this.activeSceneId === themeId && this.activeGravKey === gravShift.id) {
+                    return;
+                }
+
+                this.clearTimer();
+                this.activeSceneId = themeId;
+                this.activeGravKey = gravShift.id;
+
+                if (!this.audio.ctx || this.audio.ctx.state !== 'running') {
+                    return;
+                }
+
+                const bpm = scene.baseBpm * gravShift.tempoMult;
+                const stepMs = (60 / bpm / 4) * 1000;
+                const stepSec = stepMs / 1000;
+                this.running = true;
+
+                const tick = () => {
+                    if (!this.audio.enabled || !this.audio.ctx || this.audio.ctx.state !== 'running') return;
+                    const curScene = HYBRID_SCENE_TRACKS[state.themeId] || HYBRID_SCENE_TRACKS.sunset;
+                    const curGrav = this.getGravityShift(state.gravity);
+                    const curStepSec = (60 / (curScene.baseBpm * curGrav.tempoMult) / 4);
+                    this.playStep(curScene, curGrav, this.step, curStepSec);
+                    this.step = (this.step + 1) % 256;
+                };
+
+                tick();
+                this.timerId = setInterval(tick, stepMs);
+                void contextKey;
+            }
+        }
+
+        const soundtrack = new HybridSceneMusicEngine(audio);
+
+        ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
+            window.addEventListener(evt, () => {
+                soundtrack.sync(state.themeId, state.gravity, audio.enabled);
+            }, { passive: true, once: false });
         });
 
         // --- 3. HIDPI DISPLAY CANVAS, OFFSCREEN TERRAIN & SMART CAMERA ---
@@ -1394,13 +1853,11 @@
         const mainCanvas = document.getElementById('gameCanvas');
         const mainCtx = mainCanvas.getContext('2d');
 
-        // Dedicated 960x540 Offscreen Destructible Building Buffer
         const terrainCanvas = document.createElement('canvas');
         terrainCanvas.width = WORLD_W;
         terrainCanvas.height = WORLD_H;
         const terrainCtx = terrainCanvas.getContext('2d', { willReadFrequently: true });
 
-        // Viewport & Dynamic Camera State
         const view = {
             cssW: window.innerWidth,
             cssH: window.innerHeight,
@@ -1409,19 +1866,17 @@
             bottomSafeH: 136,
             isLandscapeCompact: false,
 
-            // Camera (`fit` vs `zoom`)
-            mode: 'fit',        // 'fit' = Overview Fit (960w full skyline), 'zoom' = Action Follow Cam (~1.65x)
+            mode: 'fit',
             scale: 1,
             targetScale: 1,
-            camX: WORLD_W / 2,  // World X centered in playable stage
-            camY: 280,          // World Y centered in playable stage
+            camX: WORLD_W / 2,
+            camY: 280,
             targetCamX: WORLD_W / 2,
             targetCamY: 280,
             manualPanOffsetX: 0,
             manualPanOffsetY: 0,
             userZoomFactor: 1.65,
 
-            // Dynamic Reactive Sun position in World Coordinates (stays cleanly visible in upper sky!)
             sunWorldX: 480,
             sunWorldY: 58,
             sunRadius: 22
@@ -1430,11 +1885,11 @@
         const state = {
             inMenu: true,
             matchActive: false,
-            festiveMode: false, // Toggles Gorilla Santa Hats & Spinning Candy Cane Projectiles!
+            festiveMode: false,
             themeId: 'sunset',
             mode: '1P',
-            aiDifficulty: 'normal', // 'easy' | 'normal' | 'hard'
-            touchFireMode: 'precision', // 'precision' | 'release'
+            aiDifficulty: 'normal',
+            touchFireMode: 'precision',
             p1Name: 'Player 1',
             p2Name: 'CPU Kong',
             scores: [0, 0],
@@ -1462,14 +1917,12 @@
 
             currentPlayer: 0,
             phase: 'INPUT',
-            // Phases: 'INPUT', 'CPU_THINKING', 'THROW_ANIM', 'FLIGHT', 'EXPLOSION_WAIT', 'VICTORY_DANCE', 'MATCH_OVER'
 
             draftShots: [
                 { angle: 45, velocity: 75 },
                 { angle: 45, velocity: 75 }
             ],
 
-            // Touch Drag-to-Aim State
             aimDrag: {
                 active: false,
                 pointerId: null,
@@ -1480,7 +1933,6 @@
                 cancelled: false
             },
 
-            // Multi-touch Pinch-Zoom / Pan State
             pointers: new Map(),
             pinchStartDist: 0,
             pinchStartZoom: 1.65,
@@ -1531,7 +1983,6 @@
             windPhase: 0
         };
 
-        // Measure HUD bars & resize HiDPI canvas dynamically via ResizeObserver
         function resizeDisplayCanvas() {
             const rect = stageContainer.getBoundingClientRect();
             view.cssW = Math.max(280, rect.width);
@@ -1551,7 +2002,7 @@
                 const bottomBar = document.getElementById('bottomDeckWrapper');
                 view.topSafeH = topBar ? topBar.offsetHeight : 58;
                 view.bottomSafeH = view.isLandscapeCompact
-                    ? 18 // Split corner HUD leaves center skyline unobstructed!
+                    ? 18
                     : (bottomBar ? bottomBar.offsetHeight : 138);
             }
 
@@ -1562,12 +2013,11 @@
         ro.observe(stageContainer);
         window.addEventListener('orientationchange', () => setTimeout(resizeDisplayCanvas, 120));
 
-        // Compute Overview Fit Scale & Action Follow Camera Targets (Zero Black Bars!)
         function getFitScale() {
             const availW = view.cssW;
             const availH = Math.max(160, view.cssH - view.topSafeH - view.bottomSafeH);
             const scaleW = availW / WORLD_W;
-            const scaleH = availH / 475; // Fit core skyscraper height comfortably
+            const scaleH = availH / 475;
             return Math.min(scaleW, scaleH);
         }
 
@@ -1581,7 +2031,6 @@
                 view.targetScale = fitScale;
                 view.targetCamX = WORLD_W * 0.5;
 
-                // Anchor SKYLINE_BOTTOM cleanly right above the bottom control deck (or screen bottom on Menu)
                 const desiredBottomWorld = WORLD_H;
                 view.targetCamY = desiredBottomWorld - (availBottomScreenY - stageMidScreenY) / fitScale;
                 if (!state.inMenu) {
@@ -1589,7 +2038,6 @@
                     view.manualPanOffsetY = 0;
                 }
             } else {
-                // Action Follow Cam (`~1.65x` relative to fitScale, or user pinch zoom)
                 const zoomScale = fitScale * view.userZoomFactor;
                 view.targetScale = zoomScale;
 
@@ -1611,13 +2059,11 @@
                 focusX += view.manualPanOffsetX;
                 focusY += view.manualPanOffsetY;
 
-                // Clamp camera horizontal bounds so city edges remain framed nicely
                 const halfVisWorldW = (view.cssW * 0.5) / zoomScale;
                 const minCamX = Math.min(WORLD_W * 0.5, halfVisWorldW - 35);
                 const maxCamX = Math.max(WORLD_W * 0.5, WORLD_W - halfVisWorldW + 35);
                 view.targetCamX = Math.max(minCamX, Math.min(maxCamX, focusX));
 
-                // Clamp vertical bounds so ground doesn't float way up
                 const maxCamY = WORLD_H - (availBottomScreenY - stageMidScreenY) / zoomScale;
                 view.targetCamY = Math.min(maxCamY, focusY);
             }
@@ -1628,7 +2074,6 @@
                 view.camY = view.targetCamY;
             }
 
-            // Keep Reactive Sun positioned cleanly in the visible upper sky zone on tall portrait phones!
             const topVisibleWorldY = screenToWorld(view.cssW * 0.5, view.topSafeH + 44).y;
             view.sunWorldX = WORLD_W * 0.5;
             view.sunWorldY = Math.min(62, Math.max(-260, Math.max(topVisibleWorldY, -140)));
@@ -1670,7 +2115,6 @@
 
             mainCanvas.classList.toggle('pixelated-canvas', theme.isRetroEGA);
 
-            // Highlight active theme chip in Settings Drawer
             document.querySelectorAll('#themeChips .chip-option').forEach(btn => {
                 btn.classList.toggle('selected', btn.dataset.theme === themeId);
             });
@@ -1679,11 +2123,11 @@
                 rebuildTerrainBuffer();
             }
             updateMenuSummary();
+            soundtrack.sync(state.themeId, state.gravity, audio.enabled);
         }
 
         // --- 5. PROCEDURAL SKYLINE, EXTENDED PARALLAX & DESTRUCTIBLE BUFFER ---
         function initAtmosphericProps() {
-            // Extended bounds (-600..1560 X, -450..360 Y) so tall portrait & ultra-wide landscape have zero seams!
             state.stars = [];
             for (let i = 0; i < 140; i++) {
                 state.stars.push({
@@ -1719,7 +2163,6 @@
         }
 
         function generateParallaxLayers() {
-            // Span -650 to +1610 so ultra-wide 21:9 phones see continuous distant skyline silhouettes
             state.parallaxFar = [];
             let x = -650;
             while (x < WORLD_W + 650) {
@@ -1906,7 +2349,6 @@
                 });
             });
 
-            // Replay all blast craters seamlessly
             state.craters.forEach(c => applyCraterToTerrainCanvas(c.x, c.y, c.rx, c.ry));
         }
 
@@ -1983,11 +2425,9 @@
 
         // --- 6. GORILLAS (+ FESTIVE SANTA HATS), CANDY CANES, AIM GAUGE & SUN ---
         function drawFestiveSantaHat(ctx, cx, headY, playerIdx, isRetroEGA, jumpOffset) {
-            // Tail droops outward away from the center battlefield (left for P1, right for P2)
             const dir = (playerIdx === 0) ? -1 : 1;
 
             if (isRetroEGA) {
-                // Crisp 1991 EGA Pixel Santa Hat (#FF5555 red cone + #FFFFFF white trim & pom-pom)
                 const brimY = Math.round(headY - 8);
                 ctx.fillStyle = '#FF5555';
                 ctx.fillRect(cx - 7, brimY - 4, 14, 4);
@@ -1995,14 +2435,12 @@
                 ctx.fillRect(cx - 2 + dir * 6, brimY - 10, 5, 3);
                 ctx.fillRect(cx + dir * 9, brimY - 7, 3, 3);
 
-                // White pixel fur brim & pom-pom
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(cx - 9, brimY - 1, 18, 3);
                 ctx.fillRect(cx + dir * 11 - 1, brimY - 5, 4, 4);
                 return;
             }
 
-            // Modern Shaded Velvet Santa Hat with Gentle Pom-Pom Bob
             const sway = Math.sin(state.animTime * 3.4 + playerIdx) * 0.9 - Math.min(4, (jumpOffset || 0) * 0.22);
             const brimY = headY - 6.8;
             const tipX = cx + dir * 13.5;
@@ -2010,7 +2448,6 @@
 
             ctx.save();
 
-            // 1. Red Velvet Cap Cone drooping to the side
             const hatGrad = ctx.createLinearGradient(cx - 10, brimY - 14, cx + 10, brimY);
             hatGrad.addColorStop(0, '#ef4444');
             hatGrad.addColorStop(0.55, '#dc2626');
@@ -2029,7 +2466,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // Subtle crease highlight along upper cap crown
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
             ctx.lineWidth = 1.3;
             ctx.lineCap = 'round';
@@ -2038,7 +2474,6 @@
             ctx.quadraticCurveTo(cx, brimY - 11.5, tipX - dir * 2.5, tipY - 0.5);
             ctx.stroke();
 
-            // 2. Fluffy Snow-White Fur Brim sitting cleanly above the gorilla's brow
             ctx.fillStyle = '#e2e8f0';
             ctx.beginPath();
             ctx.roundRect(cx - 10.5, brimY - 2, 21, 5, 2.5);
@@ -2049,7 +2484,6 @@
             ctx.roundRect(cx - 10.5, brimY - 2.6, 21, 4.2, 2.2);
             ctx.fill();
 
-            // 3. Fluffy White Pom-Pom at the Drooping Tip
             ctx.fillStyle = '#cbd5e1';
             ctx.beginPath();
             ctx.arc(tipX, tipY + 0.8, 3.6, 0, Math.PI * 2);
@@ -2232,7 +2666,6 @@
                 ctx.stroke();
             }
 
-            // Festive Santa Hat perched snugly on top of the gorilla's head!
             if (state.festiveMode) {
                 drawFestiveSantaHat(ctx, cx, headY, playerIdx, false, g.jumpOffset);
             }
@@ -2240,7 +2673,6 @@
             ctx.restore();
         }
 
-        // World-Space Touch Aim Ring, Radial Protractor & Wind-Aware Dotted Trajectory Preview Arc
         function drawTouchAimAndTrajectoryWorld(ctx) {
             if (state.inMenu || state.phase !== 'INPUT') return;
             const pIdx = state.currentPlayer;
@@ -2260,7 +2692,6 @@
 
             ctx.save();
 
-            // 1. Pulsing Touch-Aim Ring around Active Gorilla
             const pulse = 1 + Math.sin(state.animTime * 4.2) * 0.08;
             ctx.strokeStyle = accent;
             ctx.globalAlpha = state.aimDrag.active ? 0.55 : 0.30;
@@ -2269,7 +2700,6 @@
             ctx.arc(originX, originY + 6, 32 * pulse, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Cancel zone ring when in Release-to-Fire mode
             if (state.aimDrag.active && state.touchFireMode === 'release') {
                 ctx.fillStyle = state.aimDrag.cancelled ? 'rgba(239, 68, 68, 0.35)' : 'rgba(255, 255, 255, 0.08)';
                 ctx.beginPath();
@@ -2277,7 +2707,6 @@
                 ctx.fill();
             }
 
-            // 2. Radial Protractor Arc
             ctx.globalAlpha = state.aimDrag.active ? 0.48 : 0.22;
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 1.4;
@@ -2287,7 +2716,6 @@
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // 3. Aim Handle Vector Line + Draggable Knob
             const vecRadius = 32 + (vel / 200) * 56;
             const tipX = originX + Math.cos(rad) * vecRadius;
             const tipY = originY - Math.sin(rad) * vecRadius;
@@ -2300,7 +2728,6 @@
             ctx.lineTo(tipX, tipY);
             ctx.stroke();
 
-            // Tactile Aim Handle Circle at Tip
             ctx.fillStyle = state.aimDrag.cancelled ? '#ef4444' : accent;
             ctx.beginPath();
             ctx.arc(tipX, tipY, state.aimDrag.active ? 7 : 5.5, 0, Math.PI * 2);
@@ -2309,7 +2736,6 @@
             ctx.lineWidth = 1.8;
             ctx.stroke();
 
-            // 4. Live Dotted Trajectory Preview Arc (Accounting for Wind & Gravity!)
             if (state.showAimGuide && !state.aimDrag.cancelled) {
                 const startX = (pIdx === 0) ? (g.x - 14) : (g.x + 14);
                 const startY = g.y - 42;
@@ -2341,7 +2767,6 @@
             ctx.restore();
         }
 
-        // Screen-Space High-Contrast Floating Readout Pill Offset Above Finger/Gorilla During Touch Drag!
         function drawFloatingTouchAimPillScreen(ctx) {
             if (state.inMenu || !state.aimDrag.active || state.phase !== 'INPUT') return;
 
@@ -2350,7 +2775,6 @@
             const theme = getTheme();
             const accent = theme.ui['--ui-accent'];
 
-            // Offset 72px ABOVE finger so thumb never obscures numbers; clamp inside safe viewport
             const pillW = state.aimDrag.cancelled ? 148 : 138;
             const pillH = 36;
             let px = state.aimDrag.fingerScreenX;
@@ -2545,10 +2969,8 @@
             ctx.translate(state.banana.x, state.banana.y);
             ctx.rotate(state.banana.angleRad);
 
-            // FESTIVE CANDY CANE PROJECTILE
             if (state.festiveMode) {
                 if (theme.isRetroEGA) {
-                    // Authentic 1991 EGA Pixel Candy Cane (#FFFFFF & #FF5555)
                     const canePixels = [
                         { x: -3, y: 6, c: '#FFFFFF' },
                         { x: -3, y: 3, c: '#FF5555' },
@@ -2567,7 +2989,6 @@
                     return;
                 }
 
-                // Crisp Outer Contrast Rim (keeps white stripes vivid even on bright Nordic Daylight skies)
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 traceCandyCanePath(ctx);
@@ -2575,13 +2996,11 @@
                 ctx.lineWidth = 6.2;
                 ctx.stroke();
 
-                // Pure Snow-White Peppermint Base
                 traceCandyCanePath(ctx);
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 4.4;
                 ctx.stroke();
 
-                // Alternating Peppermint Red Bands along shaft & hook
                 ctx.save();
                 ctx.setLineDash([3.8, 3.8]);
                 traceCandyCanePath(ctx);
@@ -2590,7 +3009,6 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // Glossy Candy Specular Highlight
                 traceCandyCanePath(ctx);
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
                 ctx.lineWidth = 1.2;
@@ -2600,7 +3018,6 @@
                 return;
             }
 
-            // CLASSIC BANANA PROJECTILE
             if (theme.isRetroEGA) {
                 ctx.fillStyle = '#FFFF55';
                 ctx.fillRect(-5, -4, 3, 8);
@@ -2628,7 +3045,6 @@
             ctx.restore();
         }
 
-        // High-Altitude Marker Caret in Screen Space only if projectile flies above the visible top edge!
         function drawOffscreenAltitudeIndicatorScreen(ctx) {
             if (state.inMenu || !state.banana.active) return;
             const scr = worldToScreen(state.banana.x, state.banana.y);
@@ -2889,7 +3305,6 @@
                 }
             }
 
-            // Difficulty spread tuning (Easy / Normal / Hard)
             let baseSpread = 9.5;
             let learnRate = 3.2;
             if (state.aiDifficulty === 'easy') { baseSpread = 16.0; learnRate = 2.0; }
@@ -2941,14 +3356,12 @@
 
             updateParticles(dt);
 
-            // Smooth Smart Camera Interpolation
             updateCameraTargets(false);
             const camLerp = Math.min(1, dt * 7.5);
             view.scale += (view.targetScale - view.scale) * camLerp;
             view.camX += (view.targetCamX - view.camX) * camLerp;
             view.camY += (view.targetCamY - view.camY) * camLerp;
 
-            // Pause active turn/flight progression while Main Menu is open (skyline stays alive!)
             if (state.inMenu) return;
 
             if (state.phase === 'CPU_THINKING') {
@@ -3009,7 +3422,6 @@
                         return;
                     }
 
-                    // Reactive Sun Startle Check against dynamic Sun World Position!
                     if (Math.hypot(nx - view.sunWorldX, ny - view.sunWorldY) <= view.sunRadius + 15) {
                         state.sun.shocked = true;
                         if (!state.sun.shockSoundPlayed) {
@@ -3018,7 +3430,6 @@
                         }
                     }
 
-                    // Gorilla Hit Check
                     const hitG = checkGorillaHit(nx, ny);
                     if (hitG !== -1) {
                         const gx = state.gorillas[hitG].x;
@@ -3037,7 +3448,6 @@
                         return;
                     }
 
-                    // Building Terrain Alpha Hit Check
                     if (
                         ny >= 0 && (
                             checkTerrainAlphaSolid(nx, ny) ||
@@ -3070,7 +3480,6 @@
                         state.scores[winner]++;
                         state.victory = { winner, timer: 0 };
                         state.phase = 'VICTORY_DANCE';
-                        audio.playVictoryFanfare();
                         syncHUDAndControls();
                     } else {
                         endTurnNextPlayer();
@@ -3092,6 +3501,12 @@
                     if (state.scores[state.victory.winner] >= state.targetScore) {
                         state.phase = 'MATCH_OVER';
                         state.matchActive = false;
+                        const humanWon = (state.mode === '2P') || (state.victory.winner === 0);
+                        if (humanWon) {
+                            audio.playMatchWinCheer();
+                        } else {
+                            audio.playMatchLoseWahWah();
+                        }
                         showVictoryModal(state.victory.winner);
                     } else {
                         startNewRound(1 - state.victory.winner);
@@ -3107,20 +3522,17 @@
             ctx.save();
             ctx.scale(view.dpr, view.dpr);
 
-            // 1. EDGE-TO-EDGE MULTI-STOP SKY GRADIENT (Fills 100% of screen width & height — ZERO BLACK BARS!)
             const horizonScreenY = Math.max(view.cssH * 0.5, worldToScreen(0, SKYLINE_BOTTOM).y);
             const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonScreenY);
             theme.skyStops.forEach(s => skyGrad.addColorStop(s.pos, s.color));
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, view.cssW, view.cssH);
 
-            // Fill below skyline horizon seamlessly with ground foundation color
             if (horizonScreenY < view.cssH) {
                 ctx.fillStyle = theme.groundBg;
                 ctx.fillRect(0, horizonScreenY, view.cssW, view.cssH - horizonScreenY);
             }
 
-            // 2. ENTER CAMERA WORLD TRANSFORM
             const stageMidScreenX = view.cssW * 0.5;
             const stageMidScreenY = (view.topSafeH + (view.cssH - view.bottomSafeH)) * 0.5;
 
@@ -3129,7 +3541,6 @@
             ctx.scale(view.scale, view.scale);
             ctx.translate(-view.camX, -view.camY);
 
-            // 2a. Extended Twinkling Stars
             if (theme.skyType === 'stars_synth' || theme.skyType === 'sunset' || theme.skyType === 'clouds_stars') {
                 const maxStarY = (theme.skyType === 'sunset') ? 210 : 340;
                 state.stars.forEach(st => {
@@ -3140,7 +3551,6 @@
                 });
             }
 
-            // 2b. Drifting Clouds
             if (!theme.isRetroEGA && theme.cloudColor !== 'transparent') {
                 ctx.fillStyle = theme.cloudColor;
                 state.clouds.forEach(c => {
@@ -3152,10 +3562,8 @@
                 });
             }
 
-            // 2c. Reactive Eye-Tracking Sun (Always positioned in visible upper sky!)
             drawReactiveSunRemastered(ctx);
 
-            // 2d. Extended Distant Parallax City Silhouettes (Spans -650..+1610 so ultra-wide phones have zero edges)
             if (!theme.isRetroEGA) {
                 ctx.fillStyle = theme.parallaxFar;
                 state.parallaxFar.forEach(b => {
@@ -3175,7 +3583,6 @@
                 });
             }
 
-            // 2e. Ambient Wind Motes (Turns into festive snowy flurries when Festive Mode is ON!)
             if (!theme.isRetroEGA || state.festiveMode) {
                 ctx.fillStyle = state.festiveMode ? 'rgba(255, 255, 255, 0.82)' : theme.particleColor;
                 state.windMotes.forEach(m => {
@@ -3186,10 +3593,8 @@
                 });
             }
 
-            // 2f. Destructible 960x540 Foreground Skyscrapers
             ctx.drawImage(terrainCanvas, 0, 0);
 
-            // Extended Ground Foundation Strip across ultra-wide horizons
             ctx.fillStyle = theme.groundBg;
             ctx.fillRect(-800, SKYLINE_BOTTOM, WORLD_W + 1600, 500);
             if (!theme.isRetroEGA) {
@@ -3201,21 +3606,17 @@
                 ctx.stroke();
             }
 
-            // 2g. Touch Aim Ring, Radial Protractor & Wind-Aware Dotted Trajectory Preview
             drawTouchAimAndTrajectoryWorld(ctx);
 
-            // 2h. Shaded Animated Gorillas (with optional Festive Santa Hats!)
             for (let i = 0; i < 2; i++) {
                 if (state.gorillas[i].alive) drawGorillaRemastered(ctx, state.gorillas[i], i);
             }
 
-            // 2i. Spinning Banana / Candy Cane & Ribbon Trail + Impact Particles
             drawBananaAndTrailWorld(ctx);
             drawParticlesWorld(ctx);
 
-            ctx.restore(); // Exit Camera World Space
+            ctx.restore();
 
-            // 3. SCREEN-SPACE OVERLAYS (Offscreen Altitude Marker & Thumb-Offset Floating Aim Pill)
             drawOffscreenAltitudeIndicatorScreen(ctx);
             drawFloatingTouchAimPillScreen(ctx);
 
@@ -3238,10 +3639,9 @@
             const draft = state.draftShots[pIdx];
 
             const dx = clientX - state.aimDrag.anchorScreenX;
-            const dy = state.aimDrag.anchorScreenY - clientY; // positive = up
+            const dy = state.aimDrag.anchorScreenY - clientY;
             const distPx = Math.hypot(dx, dy);
 
-            // Cancel zone check in Release-to-Fire mode (within 22px of gorilla)
             state.aimDrag.cancelled = (state.touchFireMode === 'release' && distPx < 22);
             if (state.aimDrag.cancelled) {
                 syncHUDAndControls();
@@ -3255,7 +3655,6 @@
             let effUp = dy;
 
             if (effUp < -15 && effForward < 0) {
-                // Slingshot pull-back inversion
                 effForward = -effForward;
                 effUp = -effUp;
             }
@@ -3280,7 +3679,6 @@
             mainCanvas.setPointerCapture(e.pointerId);
             state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-            // Two-finger Pinch-to-Zoom gesture
             if (state.pointers.size === 2) {
                 state.aimDrag.active = false;
                 state.panDrag.active = false;
@@ -3290,7 +3688,6 @@
                 return;
             }
 
-            // Single pointer: Check if human turn & near active gorilla (or general aim drag)
             if (state.phase === 'INPUT') {
                 const g = state.gorillas[state.currentPlayer];
                 const gScr = worldToScreen(g.x, g.y - 24);
@@ -3309,7 +3706,6 @@
                 }
             }
 
-            // Otherwise single-finger Camera Pan (when in Zoom mode)
             if (view.mode === 'zoom') {
                 state.panDrag.active = true;
                 state.panDrag.pointerId = e.pointerId;
@@ -3324,7 +3720,6 @@
                 state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
             }
 
-            // Pinch-to-Zoom update
             if (state.pointers.size === 2 && state.pinchStartDist > 15) {
                 const pts = Array.from(state.pointers.values());
                 const curDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -3440,7 +3835,6 @@
             beginTurn();
         }
 
-        // DOM Elements
         const topHudBar = document.getElementById('topHudBar');
         const bottomDeckWrapper = document.getElementById('bottomDeckWrapper');
         const mainMenuOverlay = document.getElementById('mainMenuOverlay');
@@ -3502,7 +3896,6 @@
                 btnMenuResumeLabel.textContent = `RESUME GAME (${state.scores[0]} – ${state.scores[1]})`;
             }
 
-            // Toggle footer buttons in Settings Sheet based on whether user is on Main Menu or In-Game
             document.getElementById('settingsFooterInGame').classList.toggle('hidden', state.inMenu);
             document.getElementById('settingsFooterMenu').classList.toggle('hidden', !state.inMenu);
         }
@@ -3575,7 +3968,6 @@
                 hudP2Shot.textContent = `${state.draftShots[1].angle}° • ${state.draftShots[1].velocity}`;
             }
 
-            // Wind HUD Pill
             if (state.wind === 0) {
                 windArrowIcon.textContent = '•';
                 windHudText.textContent = 'Calm';
@@ -3602,7 +3994,6 @@
             }
         }
 
-        // Bottom Sliders, Micro-Steppers & THROW Button
         sliderAngle.addEventListener('input', () => {
             if (state.phase !== 'INPUT' || state.inMenu) return;
             state.draftShots[state.currentPlayer].angle = parseInt(sliderAngle.value, 10) || 0;
@@ -3636,7 +4027,6 @@
             fireBanana(d.angle, d.velocity);
         });
 
-        // Quick Camera Mode Toggle (`Overview Fit` <-> `Action Follow Zoom`)
         document.getElementById('btnCamToggle').addEventListener('click', () => {
             audio.playTick();
             if (view.mode === 'fit') {
@@ -3650,18 +4040,14 @@
             syncCameraBadge();
         });
 
-        // Main Menu & Return-to-Menu Wiring
         document.getElementById('btnMenuNewGame').addEventListener('click', startNewGameFromMenu);
         document.getElementById('btnMenuResume').addEventListener('click', resumeGameFromMenu);
-        document.getElementById('btnMenuSettings').addEventListener('click', () => {
-            openSettingsSheet();
-        });
+        document.getElementById('btnMenuSettings').addEventListener('click', () => openSettingsSheet());
         document.getElementById('btnReturnMenu').addEventListener('click', () => {
             audio.playTick();
             openMainMenu();
         });
 
-        // Desktop Keyboard Shortcuts (`Esc` = Menu, `ArrowUp/Down` = Angle, `ArrowLeft/Right` = Power, `Space`/`Enter` = Throw)
         window.addEventListener('keydown', (e) => {
             const activeTag = document.activeElement ? document.activeElement.tagName : '';
             if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
@@ -3730,14 +4116,12 @@
             if (e.target === settingsOverlay) closeSettingsSheet();
         });
 
-        // Festive Mode Toggle (Gorilla Santa Hats & Candy Canes!)
         document.getElementById('btnToggleFestive').addEventListener('click', () => {
             audio.playTick();
             state.festiveMode = !state.festiveMode;
             syncFestiveUI();
         });
 
-        // Theme Chips (Instant Mid-Round Switching!)
         document.querySelectorAll('#themeChips .chip-option').forEach(btn => {
             btn.addEventListener('click', () => {
                 audio.playTick();
@@ -3746,7 +4130,6 @@
             });
         });
 
-        // Touch Firing Style Chips
         document.querySelectorAll('#touchModeChips .chip-option').forEach(btn => {
             btn.addEventListener('click', () => {
                 audio.playTick();
@@ -3758,7 +4141,6 @@
             });
         });
 
-        // 1P vs 2P Pass & Play Chips
         const PLAYER_NAME_STORAGE_KEY = 'banana_artillery_player_names_v1';
         const inputP1Name = document.getElementById('inputP1Name');
         const inputP2Name = document.getElementById('inputP2Name');
@@ -3773,16 +4155,6 @@
             return cleaned || fallbackName;
         }
 
-        function savePlayerNamesToStorage() {
-            try {
-                localStorage.setItem(PLAYER_NAME_STORAGE_KEY, JSON.stringify({
-                    p1Name: state.p1Name,
-                    p2Name1P: state.mode === '1P' ? state.p2Name : (loadSavedNames().p2Name1P || 'CPU Kong'),
-                    p2Name2P: state.mode === '2P' ? state.p2Name : (loadSavedNames().p2Name2P || 'Player 2')
-                }));
-            } catch (e) {}
-        }
-
         function loadSavedNames() {
             try {
                 const raw = localStorage.getItem(PLAYER_NAME_STORAGE_KEY);
@@ -3790,6 +4162,17 @@
             } catch (e) {
                 return {};
             }
+        }
+
+        function savePlayerNamesToStorage() {
+            try {
+                const saved = loadSavedNames();
+                localStorage.setItem(PLAYER_NAME_STORAGE_KEY, JSON.stringify({
+                    p1Name: state.p1Name,
+                    p2Name1P: state.mode === '1P' ? state.p2Name : (saved.p2Name1P || 'CPU Kong'),
+                    p2Name2P: state.mode === '2P' ? state.p2Name : (saved.p2Name2P || 'Player 2')
+                }));
+            } catch (e) {}
         }
 
         function syncNameInputsFromState() {
@@ -3877,7 +4260,6 @@
             });
         });
 
-        // CPU Difficulty Chips
         document.querySelectorAll('#diffChips .chip-option').forEach(btn => {
             btn.addEventListener('click', () => {
                 audio.playTick();
@@ -3889,7 +4271,6 @@
             });
         });
 
-        // Planet Gravity Chips (Earth, Moon, Mars, Jupiter)
         document.querySelectorAll('#gravityChips .chip-option').forEach(btn => {
             btn.addEventListener('click', () => {
                 audio.playTick();
@@ -3897,10 +4278,10 @@
                 document.querySelectorAll('#gravityChips .chip-option').forEach(b => {
                     b.classList.toggle('selected', b === btn);
                 });
+                soundtrack.sync(state.themeId, state.gravity, audio.enabled);
             });
         });
 
-        // Feature Toggles (Aim Arc, Audio FX, Target Score, Fullscreen)
         const btnToggleAimArc = document.getElementById('btnToggleAimArc');
         btnToggleAimArc.addEventListener('click', () => {
             audio.playTick();
@@ -3912,7 +4293,13 @@
         btnToggleSound.addEventListener('click', () => {
             audio.enabled = !audio.enabled;
             btnToggleSound.textContent = audio.enabled ? '🔊 FX: ON' : '🔇 FX: OFF';
-            if (audio.enabled) audio.playTick();
+            if (audio.enabled) {
+                audio.unlock();
+                audio.playTick();
+                soundtrack.sync(state.themeId, state.gravity, audio.enabled);
+            } else {
+                soundtrack.clearTimer();
+            }
         });
 
         const btnCyclePoints = document.getElementById('btnCyclePoints');
@@ -3926,15 +4313,30 @@
         });
 
         const btnFullscreen = document.getElementById('btnFullscreen');
+        function syncFullscreenButtonLabel() {
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            btnFullscreen.textContent = isFs ? '⛶ Exit Full' : '⛶ Fullscreen';
+        }
         btnFullscreen.addEventListener('click', () => {
             audio.playTick();
             const docEl = document.documentElement;
-            if (!document.fullscreenElement && docEl.requestFullscreen) {
-                docEl.requestFullscreen().catch(() => {});
-            } else if (document.fullscreenElement && document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!isFs) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {});
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
             }
         });
+        document.addEventListener('fullscreenchange', syncFullscreenButtonLabel);
+        document.addEventListener('webkitfullscreenchange', syncFullscreenButtonLabel);
 
         document.getElementById('btnSettingsMainMenu').addEventListener('click', () => {
             audio.playTick();
@@ -3988,7 +4390,6 @@
         });
 
         // --- 12b. ABOUT, DISCLAIMER & DEVELOPER CONTACT MODAL ---
-        // Update your real contact email right here before publishing!
         const DEVELOPER_CONTACT = {
             email: 'stuurdeonmail@gmail.com',
             subject: 'Banana Artillery — Feedback'
@@ -4055,7 +4456,6 @@
             if (e.target === aboutModal) closeAboutModal();
         });
 
-        // Allow Escape key to dismiss the About modal cleanly before main menu handlers
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !aboutModal.classList.contains('hidden')) {
                 e.preventDefault();
@@ -4075,12 +4475,14 @@
                 getDefaultP2Name(state.mode)
             );
             syncNameInputsFromState();
+            syncFullscreenButtonLabel();
             initAtmosphericProps();
             applyColorTemplate('sunset');
             syncFestiveUI();
             generateRoundSkyline();
             openMainMenu();
             resizeDisplayCanvas();
+            soundtrack.sync(state.themeId, state.gravity, audio.enabled);
             requestAnimationFrame(gameLoop);
         };
     </script>
