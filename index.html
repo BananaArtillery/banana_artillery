@@ -123,11 +123,6 @@
             touch-action: none;
         }
 
-        #gameCanvas.pixelated-canvas {
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-        }
-
         /* Tactile Mobile Buttons */
         .btn-touch {
             min-height: 42px;
@@ -409,6 +404,12 @@
                     <span id="windHudText" class="font-mono text-[10px] sm:text-xs whitespace-nowrap">0 mph</span>
                 </div>
 
+                <!-- Ladder Level Pill (Shown During Ladder Mode) -->
+                <div id="ladderHudBadge" class="hidden glass-panel rounded-full px-2.5 py-1.5 text-xs font-bold display-font tracking-wide whitespace-nowrap"
+                     style="border-color: var(--ui-accent); color: var(--ui-accent);" title="Current Ladder Level">
+                    RUNG 1/10
+                </div>
+
                 <!-- Camera Mode Toggle (Overview Fit vs Action Follow Zoom) -->
                 <button id="btnCamToggle" type="button" class="btn-touch glass-panel rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold flex items-center gap-1" title="Toggle Overview Fit vs Action Follow Zoom Camera">
                     <span>🎥</span>
@@ -454,7 +455,7 @@
         <section id="bottomDeckWrapper" class="hud-hidden pointer-events-none absolute bottom-0 inset-x-0 z-20 flex justify-center">
             <div id="bottomDeckCard" class="pointer-events-auto glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4">
 
-                <!-- Angle & Velocity Touch Sliders + 44px Micro-Steppers -->
+                <!-- Angle & Velocity Touch Sliders + Micro-Steppers -->
                 <div id="slidersCluster" class="flex-1 flex flex-col gap-2">
                     <div class="flex items-center gap-2">
                         <div class="w-16 sm:w-20 flex flex-col leading-tight shrink-0">
@@ -509,7 +510,7 @@
                 <!-- Active Match Rules Badge -->
                 <div id="menuConfigSummary" class="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold mb-6 border"
                      style="background: rgba(0, 0, 0, 0.32); border-color: var(--ui-border); color: var(--ui-muted);">
-                    🤖 1P vs CPU (Normal) • 🌅 Sunset • 🏆 First to 3
+                    🎮 Free Play (Normal) • 🌅 Skyline • 🏆 First to 3
                 </div>
 
                 <!-- Main Menu Options -->
@@ -524,6 +525,33 @@
                         <span id="menuNewGameEmoji">🍌</span>
                         <span>NEW GAME</span>
                     </button>
+
+                    <!-- Mode Picker Revealed When Tapping NEW GAME -->
+                    <div id="newGameModePicker" class="hidden rounded-2xl p-3 border text-left space-y-2"
+                         style="background: rgba(0, 0, 0, 0.28); border-color: var(--ui-border);">
+                        <div class="flex items-center justify-between px-0.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ui-muted);">
+                                Choose Mode to Start
+                            </span>
+                            <button id="btnCancelNewGameMode" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20">
+                                ✕
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="btnStartFreePlay" type="button" class="btn-touch rounded-xl py-2.5 px-2 text-xs font-bold flex flex-col items-center justify-center gap-0.5">
+                                <span>🎮</span>
+                                <span>Free Play</span>
+                            </button>
+                            <button id="btnStartLadder" type="button" class="btn-touch rounded-xl py-2.5 px-2 text-xs font-bold flex flex-col items-center justify-center gap-0.5">
+                                <span>📈</span>
+                                <span>Ladder</span>
+                            </button>
+                            <button id="btnStartVersus" type="button" class="btn-touch rounded-xl py-2.5 px-2 text-xs font-bold flex flex-col items-center justify-center gap-0.5">
+                                <span>👥</span>
+                                <span>Versus 2P</span>
+                            </button>
+                        </div>
+                    </div>
 
                     <button id="btnMenuSettings" type="button" class="btn-touch rounded-2xl w-full py-3 px-4 text-base sm:text-lg playful-btn-font font-bold flex items-center justify-center gap-2">
                         <span>⚙️</span>
@@ -563,7 +591,7 @@
                 </div>
 
                 <div class="space-y-4 text-sm">
-                    <!-- 1. Festive Mode Banner Toggle -->
+                    <!-- 1. Festive Mode Toggle -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
                             Seasonal Special
@@ -577,26 +605,20 @@
                         </button>
                     </div>
 
-                    <!-- 2. 5 Live Color Templates -->
+                    <!-- 2. Three Live Color Templates -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
                             Live Color Template
                         </label>
-                        <div id="themeChips" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            <button type="button" data-theme="sunset" class="chip-option selected rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
-                                <span>🌅</span><span>Sunset</span>
+                        <div id="themeChips" class="grid grid-cols-3 gap-2">
+                            <button type="button" data-theme="skyline" class="chip-option selected rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
+                                <span>🌅</span><span>Skyline</span>
                             </button>
-                            <button type="button" data-theme="synthwave" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
-                                <span>🌆</span><span>Synthwave</span>
+                            <button type="button" data-theme="peaks" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
+                                <span>🏔️</span><span>Peaks</span>
                             </button>
-                            <button type="button" data-theme="nordic" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
-                                <span>🏔️</span><span>Nordic Day</span>
-                            </button>
-                            <button type="button" data-theme="retro16" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
-                                <span>🕹️</span><span>Retro 16-Bit</span>
-                            </button>
-                            <button type="button" data-theme="ega1991" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2 col-span-2 sm:col-span-1">
-                                <span>💾</span><span>1991 EGA</span>
+                            <button type="button" data-theme="jungle" class="chip-option rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
+                                <span>🌴</span><span>Jungle</span>
                             </button>
                         </div>
                     </div>
@@ -616,30 +638,30 @@
                         </div>
                     </div>
 
-                    <!-- 4. Game Mode & AI Difficulty -->
+                    <!-- 4. Selected Mode & AI Difficulty / Ladder Status -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
-                                Players
+                                Selected Mode (New Game)
                             </label>
-                            <div id="modeChips" class="grid grid-cols-2 gap-2">
-                                <button type="button" data-mode="1P" class="chip-option selected rounded-xl px-2.5 py-2.5 text-xs font-semibold">
-                                    🤖 1P vs CPU
-                                </button>
-                                <button type="button" data-mode="2P" class="chip-option rounded-xl px-2.5 py-2.5 text-xs font-semibold">
-                                    👥 2P Pass &amp; Play
-                                </button>
+                            <div id="settingsActiveModeBox" class="rounded-xl px-3 py-2.5 text-xs font-bold border"
+                                 style="background: rgba(0, 0, 0, 0.3); border-color: var(--ui-border); color: var(--ui-accent);">
+                                🎮 Free Play
                             </div>
                         </div>
 
                         <div id="aiDiffContainer">
-                            <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
+                            <label id="labelModeSub" class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
                                 CPU Difficulty
                             </label>
                             <div id="diffChips" class="grid grid-cols-3 gap-1.5">
                                 <button type="button" data-diff="easy" class="chip-option rounded-xl py-2.5 text-xs font-semibold">Easy</button>
                                 <button type="button" data-diff="normal" class="chip-option selected rounded-xl py-2.5 text-xs font-semibold">Normal</button>
                                 <button type="button" data-diff="hard" class="chip-option rounded-xl py-2.5 text-xs font-semibold">Hard</button>
+                            </div>
+                            <div id="ladderProgressBadge" class="hidden rounded-xl px-3 py-2 text-xs font-bold border text-center"
+                                 style="background: rgba(0, 0, 0, 0.3); border-color: var(--ui-border); color: var(--ui-accent);">
+                                Rung 1 / 10 • Always Starts at 1
                             </div>
                         </div>
                     </div>
@@ -666,9 +688,14 @@
 
                     <!-- 5. Planet Gravity Presets -->
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
-                            Planet Gravity
-                        </label>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--ui-muted);">
+                                Planet Gravity
+                            </label>
+                            <span id="gravityLockNotice" class="hidden text-[11px] font-semibold" style="color: var(--ui-accent);">
+                                🔒 Locked during match (change on Menu)
+                            </span>
+                        </div>
                         <div id="gravityChips" class="grid grid-cols-4 gap-2">
                             <button type="button" data-grav="9.8" class="chip-option selected rounded-xl py-2 text-xs font-semibold">🌍 Earth<br><span class="opacity-75 text-[10px]">9.8</span></button>
                             <button type="button" data-grav="1.6" class="chip-option rounded-xl py-2 text-xs font-semibold">🌙 Moon<br><span class="opacity-75 text-[10px]">1.6</span></button>
@@ -701,10 +728,13 @@
                             🏠 Menu
                         </button>
                         <button id="btnNewCity" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold">
-                            🏙️ New City
+                            🏙️ New Terrain
                         </button>
                         <button id="btnResetMatch" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold">
                             ↻ Reset
+                        </button>
+                        <button id="btnEndMatch" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold">
+                            ⏹ End Match
                         </button>
                     </div>
                     <button id="btnResumeGame" type="button" class="btn-throw rounded-xl px-5 py-2.5 text-sm tracking-wide">
@@ -715,7 +745,7 @@
                 <!-- Sheet Footer Actions (When Opened from Main Menu) -->
                 <div id="settingsFooterMenu" class="hidden mt-5 pt-3 border-t flex items-center justify-between gap-2.5" style="border-color: var(--ui-border);">
                     <button id="btnMenuRerollSkyline" type="button" class="btn-touch rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold">
-                        🏙️ Reroll Skyline
+                        🏙️ Reroll Terrain
                     </button>
                     <button id="btnDoneToMenu" type="button" class="btn-throw rounded-xl px-6 py-2.5 text-sm tracking-wide">
                         BACK TO MENU ↵
@@ -738,7 +768,7 @@
                 <div class="flex flex-col gap-2.5">
                     <button id="btnPlayAgain" type="button" class="btn-throw rounded-2xl w-full py-3 text-base tracking-wider flex items-center justify-center gap-2">
                         <span id="victoryProjEmoji">🍌</span>
-                        <span>PLAY AGAIN</span>
+                        <span id="btnPlayAgainLabel">PLAY AGAIN</span>
                     </button>
                     <button id="btnVictoryMainMenu" type="button" class="btn-touch rounded-2xl w-full py-2.5 text-sm font-bold display-font tracking-wider">
                         🏠 MAIN MENU
@@ -763,7 +793,7 @@
                             <h2 class="display-font font-bold text-lg sm:text-xl tracking-wide truncate" style="color: var(--ui-accent);">
                                 BANANA ARTILLERY
                             </h2>
-                            <p class="text-xs opacity-75">Version 1.0 &bull; &copy; 2026 Deon Harris</p>
+                            <p class="text-xs opacity-75">Version 1.1 &bull; &copy; 2026 Deon Harris</p>
                         </div>
                     </div>
                     <button id="btnCloseAbout" type="button" class="btn-touch rounded-full w-10 h-10 flex items-center justify-center font-bold text-base shrink-0" aria-label="Close About Window">
@@ -777,7 +807,7 @@
                             About the Game
                         </h3>
                         <p class="opacity-90">
-                            Published by <strong>Deon Harris</strong>. Take aim across destructible city skylines, factor in wind and planetary gravity, switch live visual themes mid-match, or toggle Festive Mode for rooftop candy-cane battles.
+                            Published by <strong>Deon Harris</strong>. Take aim across destructible skylines, mountain peaks, and jungle canopies, factor in wind and planetary gravity, switch live visual themes mid-match, or toggle Festive Mode for rooftop candy-cane battles.
                         </p>
                     </div>
 
@@ -868,7 +898,7 @@
                 const manifest = {
                     name: 'Banana Artillery',
                     short_name: 'Banana Artillery',
-                    description: 'Banana Artillery Classic Arcade Game',
+                    description: 'Banana Artillery Arcade Game',
                     display: 'standalone',
                     orientation: 'any',
                     background_color: '#130d1e',
@@ -887,12 +917,11 @@
         const WORLD_H = 540;
         const SKYLINE_BOTTOM = 508;
 
-        // --- 1. FIVE LIVE COLOR TEMPLATES ---
+        // --- 1. THREE LIVE COLOR TEMPLATES (SKYLINE, PEAKS, JUNGLE) ---
         const COLOR_TEMPLATES = {
-            sunset: {
-                id: 'sunset',
-                name: 'Sunset',
-                isRetroEGA: false,
+            skyline: {
+                id: 'skyline',
+                name: 'Skyline',
                 skyType: 'sunset',
                 themeHex: '#130d1e',
                 ui: {
@@ -941,70 +970,12 @@
                 trailRgb: '251, 191, 36',
                 particleColor: 'rgba(254, 215, 170, 0.55)',
                 cloudColor: 'rgba(253, 186, 116, 0.16)',
-                groundBg: '#160f24',
-                windColor: '#fb923c'
+                groundBg: '#160f24'
             },
 
-            synthwave: {
-                id: 'synthwave',
-                name: 'Synthwave',
-                isRetroEGA: false,
-                skyType: 'stars_synth',
-                themeHex: '#090414',
-                ui: {
-                    '--ui-bg': '#090414',
-                    '--ui-bg-accent': '#1d0938',
-                    '--ui-surface': 'rgba(16, 8, 34, 0.86)',
-                    '--ui-surface-solid': '#14092b',
-                    '--ui-border': 'rgba(34, 211, 238, 0.40)',
-                    '--ui-accent': '#06b6d4',
-                    '--ui-accent-hover': '#22d3ee',
-                    '--ui-accent-text': '#03151c',
-                    '--ui-text': '#f0fdfa',
-                    '--ui-muted': '#f472b6',
-                    '--ui-badge': 'rgba(236, 72, 153, 0.18)',
-                    '--ui-glow': 'rgba(34, 211, 238, 0.44)',
-                    '--font-display': "'Chakra Petch', sans-serif"
-                },
-                skyStops: [
-                    { pos: 0.00, color: '#070312' },
-                    { pos: 0.45, color: '#1b0838' },
-                    { pos: 0.78, color: '#58105c' },
-                    { pos: 1.00, color: '#be185d' }
-                ],
-                parallaxFar: 'rgba(13, 6, 30, 0.82)',
-                parallaxMid: 'rgba(22, 10, 48, 0.92)',
-                parallaxWin: 'rgba(34, 211, 238, 0.25)',
-                buildings: [
-                    { base: '#111827', light: '#1f2937', dark: '#090d16', trim: '#06b6d4' },
-                    { base: '#161129', light: '#251c42', dark: '#0c0818', trim: '#ec4899' },
-                    { base: '#0f172a', light: '#1e293b', dark: '#070b14', trim: '#a855f7' },
-                    { base: '#181024', light: '#2b1c40', dark: '#0d0814', trim: '#22d3ee' }
-                ],
-                winLit: ['#22d3ee', '#f472b6', '#e879f9'],
-                winDark: '#090714',
-                scorchColor: 'rgba(34, 211, 238, 0.45)',
-                sunCore: '#fde047',
-                sunBody: '#ec4899',
-                sunCorona: 'rgba(236, 72, 153, 0.48)',
-                sunFace: '#1e052b',
-                gorilla: {
-                    furDark: '#1e1b4b', furBase: '#3730a3', furLight: '#6366f1',
-                    skin: '#0f172a', chest: '#312e81', eye: '#22d3ee'
-                },
-                bananaMain: '#22d3ee',
-                bananaShade: '#ec4899',
-                trailRgb: '34, 211, 238',
-                particleColor: 'rgba(244, 114, 182, 0.72)',
-                cloudColor: 'rgba(236, 72, 153, 0.12)',
-                groundBg: '#080412',
-                windColor: '#22d3ee'
-            },
-
-            nordic: {
-                id: 'nordic',
-                name: 'Nordic Day',
-                isRetroEGA: false,
+            peaks: {
+                id: 'peaks',
+                name: 'Peaks',
                 skyType: 'clouds',
                 themeHex: '#0f2233',
                 ui: {
@@ -1053,117 +1024,61 @@
                 trailRgb: '250, 204, 21',
                 particleColor: 'rgba(255, 255, 255, 0.7)',
                 cloudColor: 'rgba(255, 255, 255, 0.68)',
-                groundBg: '#182d40',
-                windColor: '#38bdf8'
+                groundBg: '#182d40'
             },
 
-            retro16: {
-                id: 'retro16',
-                name: 'Retro 16-Bit',
-                isRetroEGA: false,
-                skyType: 'clouds_stars',
-                themeHex: '#14112e',
+            jungle: {
+                id: 'jungle',
+                name: 'Jungle',
+                skyType: 'clouds',
+                themeHex: '#0b2218',
                 ui: {
-                    '--ui-bg': '#14112e',
-                    '--ui-bg-accent': '#231d52',
-                    '--ui-surface': 'rgba(26, 22, 62, 0.86)',
-                    '--ui-surface-solid': '#1e1947',
-                    '--ui-border': 'rgba(250, 204, 21, 0.42)',
-                    '--ui-accent': '#facc15',
-                    '--ui-accent-hover': '#fde047',
-                    '--ui-accent-text': '#1a1400',
-                    '--ui-text': '#ffffff',
-                    '--ui-muted': '#a5b4fc',
-                    '--ui-badge': 'rgba(250, 204, 21, 0.18)',
-                    '--ui-glow': 'rgba(250, 204, 21, 0.35)',
+                    '--ui-bg': '#0b2218',
+                    '--ui-bg-accent': '#143828',
+                    '--ui-surface': 'rgba(13, 39, 27, 0.86)',
+                    '--ui-surface-solid': '#102e20',
+                    '--ui-border': 'rgba(74, 222, 128, 0.36)',
+                    '--ui-accent': '#4ade80',
+                    '--ui-accent-hover': '#86efac',
+                    '--ui-accent-text': '#062112',
+                    '--ui-text': '#f0fdf4',
+                    '--ui-muted': '#bbf7d0',
+                    '--ui-badge': 'rgba(74, 222, 128, 0.18)',
+                    '--ui-glow': 'rgba(74, 222, 128, 0.34)',
                     '--font-display': "'Chakra Petch', sans-serif"
                 },
                 skyStops: [
-                    { pos: 0.00, color: '#171559' },
-                    { pos: 0.48, color: '#2b3595' },
-                    { pos: 0.82, color: '#4c6ed7' },
-                    { pos: 1.00, color: '#7ea6f4' }
+                    { pos: 0.00, color: '#0d3b2e' },
+                    { pos: 0.45, color: '#1b6b4c' },
+                    { pos: 0.80, color: '#58b368' },
+                    { pos: 1.00, color: '#d9f99d' }
                 ],
-                parallaxFar: 'rgba(23, 21, 79, 0.72)',
-                parallaxMid: 'rgba(32, 34, 104, 0.88)',
-                parallaxWin: 'rgba(250, 204, 21, 0.3)',
+                parallaxFar: 'rgba(16, 61, 43, 0.65)',
+                parallaxMid: 'rgba(12, 46, 33, 0.84)',
+                parallaxWin: 'rgba(190, 242, 100, 0.22)',
                 buildings: [
-                    { base: '#b83333', light: '#dc4c4c', dark: '#7c1d1d', trim: '#f87171' },
-                    { base: '#1e7e5c', light: '#2ca379', dark: '#11523b', trim: '#4ade80' },
-                    { base: '#3254a8', light: '#4b72cf', dark: '#1e3570', trim: '#7aa2f7' },
-                    { base: '#7c588c', light: '#9d74b0', dark: '#52385e', trim: '#c09bd4' }
+                    { base: '#1e6b48', light: '#2f8f62', dark: '#11422c', trim: '#6ee7b7' },
+                    { base: '#5c4732', light: '#7d6247', dark: '#3b2d1f', trim: '#a3e635' },
+                    { base: '#245e52', light: '#358272', dark: '#143b33', trim: '#5eead4' },
+                    { base: '#3d6b2e', light: '#579143', dark: '#24421a', trim: '#bef264' }
                 ],
-                winLit: ['#fef08a', '#fde047', '#fffbeb'],
-                winDark: '#172038',
-                scorchColor: 'rgba(15, 15, 30, 0.75)',
+                winLit: ['#fef08a', '#bef264', '#fde68a'],
+                winDark: '#12261c',
+                scorchColor: 'rgba(20, 36, 24, 0.68)',
                 sunCore: '#fef9c3',
                 sunBody: '#facc15',
                 sunCorona: 'rgba(250, 204, 21, 0.42)',
-                sunFace: '#422006',
+                sunFace: '#365314',
                 gorilla: {
-                    furDark: '#4a2511', furBase: '#7c3f1d', furLight: '#ad5c2f',
-                    skin: '#2e160a', chest: '#613015', eye: '#fef08a'
+                    furDark: '#261710', furBase: '#452a1d', furLight: '#6b422e',
+                    skin: '#1a100c', chest: '#331f16', eye: '#fef08a'
                 },
                 bananaMain: '#fde047',
                 bananaShade: '#eab308',
-                trailRgb: '253, 224, 71',
-                particleColor: 'rgba(254, 240, 138, 0.65)',
-                cloudColor: 'rgba(255, 255, 255, 0.38)',
-                groundBg: '#121030',
-                windColor: '#f87171'
-            },
-
-            ega1991: {
-                id: 'ega1991',
-                name: '1991 EGA',
-                isRetroEGA: true,
-                skyType: 'ega',
-                themeHex: '#000088',
-                ui: {
-                    '--ui-bg': '#000088',
-                    '--ui-bg-accent': '#000055',
-                    '--ui-surface': 'rgba(0, 0, 128, 0.92)',
-                    '--ui-surface-solid': '#000088',
-                    '--ui-border': '#AAAAAA',
-                    '--ui-accent': '#FFFF55',
-                    '--ui-accent-hover': '#FFFFFF',
-                    '--ui-accent-text': '#000000',
-                    '--ui-text': '#FFFFFF',
-                    '--ui-muted': '#55FFFF',
-                    '--ui-badge': 'rgba(85, 255, 255, 0.18)',
-                    '--ui-glow': 'rgba(255, 255, 85, 0.25)',
-                    '--font-display': "'VT323', monospace"
-                },
-                skyStops: [
-                    { pos: 0.00, color: '#0000AA' },
-                    { pos: 1.00, color: '#0000AA' }
-                ],
-                parallaxFar: 'transparent',
-                parallaxMid: 'transparent',
-                parallaxWin: 'transparent',
-                buildings: [
-                    { base: '#AA0000', light: '#AA0000', dark: '#000000', trim: '#AA0000' },
-                    { base: '#00AAAA', light: '#00AAAA', dark: '#000000', trim: '#00AAAA' },
-                    { base: '#AAAAAA', light: '#AAAAAA', dark: '#000000', trim: '#AAAAAA' }
-                ],
-                winLit: ['#FFFF55'],
-                winDark: '#555555',
-                scorchColor: 'transparent',
-                sunCore: '#FFFF55',
-                sunBody: '#FFFF55',
-                sunCorona: 'transparent',
-                sunFace: '#0000AA',
-                gorilla: {
-                    furDark: '#AA5500', furBase: '#AA5500', furLight: '#AA5500',
-                    skin: '#0000AA', chest: '#0000AA', eye: '#0000AA'
-                },
-                bananaMain: '#FFFF55',
-                bananaShade: '#FFFF55',
-                trailRgb: '255, 255, 85',
-                particleColor: 'rgba(255, 85, 85, 0.85)',
-                cloudColor: 'transparent',
-                groundBg: '#0000AA',
-                windColor: '#FF5555'
+                trailRgb: '74, 222, 128',
+                particleColor: 'rgba(190, 242, 100, 0.65)',
+                cloudColor: 'rgba(236, 253, 245, 0.42)',
+                groundBg: '#0c2419'
             }
         };
 
@@ -1391,43 +1306,6 @@
                 } catch (e) {}
             }
 
-            playVictoryFanfare() {
-                if (!this.enabled) return;
-                this.unlock();
-                if (!this.ctx) return;
-                const notes = [
-                    { f: 330, d: 0.11 }, { f: 392, d: 0.11 }, { f: 523.25, d: 0.14 },
-                    { f: 392, d: 0.11 }, { f: 523.25, d: 0.14 }, { f: 659.25, d: 0.36 }
-                ];
-                let offset = 0.2;
-                notes.forEach(n => {
-                    try {
-                        const now = this.ctx.currentTime + offset;
-                        const osc = this.ctx.createOscillator();
-                        const osc2 = this.ctx.createOscillator();
-                        const gain = this.ctx.createGain();
-                        osc.type = 'sawtooth';
-                        osc2.type = 'triangle';
-                        osc.frequency.setValueAtTime(n.f, now);
-                        osc2.frequency.setValueAtTime(n.f * 1.004, now);
-                        const filter = this.ctx.createBiquadFilter();
-                        filter.type = 'lowpass';
-                        filter.frequency.setValueAtTime(2100, now);
-                        gain.gain.setValueAtTime(0.08, now);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + n.d * 0.95);
-                        osc.connect(filter);
-                        osc2.connect(filter);
-                        filter.connect(gain);
-                        gain.connect(this.ctx.destination);
-                        osc.start(now);
-                        osc2.start(now);
-                        osc.stop(now + n.d);
-                        osc2.stop(now + n.d);
-                    } catch (e) {}
-                    offset += n.d;
-                });
-            }
-
             playTick() {
                 if (!this.enabled) return;
                 this.unlock();
@@ -1454,7 +1332,7 @@
             window.addEventListener(evt, () => audio.unlock(), { passive: true, once: false });
         });
 
-        // --- 2b. OPTION C HYBRID SOUNDTRACK (256-STEP SCENE TRACKS + GRAVITY SHIFTS) ---
+        // --- 2b. HYBRID SOUNDTRACK (256-STEP SCENE TRACKS + GRAVITY SHIFTS) ---
         function expand256Track(base16, overrides = {}, isFreq = false) {
             const steps = [];
             for (let bar = 0; bar < 16; bar++) {
@@ -1484,103 +1362,60 @@
             24.8: { id: 'jupiter', tempoMult: 0.86, cutoffMult: 0.58, bassMult: 0.50 }
         };
 
-        const SUNSET_16 = {
+        const SKYLINE_16 = {
             kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
             hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
             bass: [98.00, 0, 0, 0, 146.83, 0, 0, 0, 87.31, 0, 0, 0, 130.81, 0, 0, 0],
             lead: [392.00, 0, 0, 493.88, 587.33, 0, 0, 0, 349.23, 0, 0, 440.00, 523.25, 0, 0, 0]
         };
 
-        const SYNTHWAVE_16 = {
-            kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0],
-            snare:[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
-            hat:  [0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0],
-            bass: [82.41, 0, 0, 123.47, 0, 0, 110.00, 0, 73.42, 0, 0, 110.00, 0, 98.00, 0, 0],
-            lead: [493.88, 0, 0, 587.33, 0, 523.25, 0, 0, 440.00, 0, 0, 554.37, 0, 493.88, 0, 0]
-        };
-
-        const NORDIC_16 = {
+        const PEAKS_16 = {
             kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
             hat:  [0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1],
             bass: [110.00, 0, 0, 164.81, 0, 0, 196.00, 0, 98.00, 0, 0, 146.83, 0, 0, 174.61, 0],
             lead: [440.00, 0, 523.25, 659.25, 783.99, 659.25, 523.25, 0, 392.00, 0, 493.88, 587.33, 698.46, 587.33, 493.88, 0]
         };
 
-        const RETRO16_16 = {
-            kick: [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1],
-            snare:[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
-            hat:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
-            bass: [130.81, 0, 196.00, 0, 146.83, 0, 220.00, 0, 164.81, 0, 246.94, 0, 130.81, 146.83, 164.81, 196.00],
-            lead: [523.25, 659.25, 783.99, 0, 587.33, 783.99, 880.00, 783.99, 659.25, 783.99, 987.77, 0, 783.99, 659.25, 587.33, 523.25]
-        };
-
-        const EGA1991_16 = {
-            kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0],
-            snare:[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-            hat:  [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1],
-            bass: [146.83, 0, 146.83, 0, 220.00, 0, 196.00, 0, 164.81, 0, 164.81, 0, 246.94, 0, 220.00, 196.00],
-            lead: [587.33, 0, 739.99, 880.00, 739.99, 0, 587.33, 0, 659.25, 0, 783.99, 987.77, 880.00, 783.99, 739.99, 587.33]
+        const JUNGLE_16 = {
+            kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0],
+            snare:[0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1],
+            hat:  [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1],
+            bass: [98.00, 0, 0, 146.83, 0, 130.81, 0, 0, 87.31, 0, 0, 130.81, 0, 110.00, 0, 0],
+            lead: [392.00, 0, 523.25, 587.33, 0, 659.25, 587.33, 0, 349.23, 0, 493.88, 523.25, 0, 587.33, 523.25, 0]
         };
 
         const HYBRID_SCENE_TRACKS = {
-            sunset: {
+            skyline: {
                 baseBpm: 94, bassType: 'sine', leadType: 'triangle', cutoff: 1050,
-                kick: expand256Track(SUNSET_16.kick, {
+                kick: expand256Track(SKYLINE_16.kick, {
                     7: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
                     15: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0]
                 }),
                 snare: expand256Track(Array(16).fill(0), {
                     15: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
                 }),
-                hat: expand256Track(SUNSET_16.hat, {
+                hat: expand256Track(SKYLINE_16.hat, {
                     3: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0],
                     11: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
                 }),
-                bass: expand256Track(SUNSET_16.bass, {
-                    3: shiftTrackNotes(SUNSET_16.bass, 2),
-                    7: shiftTrackNotes(SUNSET_16.bass, 5),
-                    11: shiftTrackNotes(SUNSET_16.bass, 2),
-                    15: shiftTrackNotes(SUNSET_16.bass, -2)
+                bass: expand256Track(SKYLINE_16.bass, {
+                    3: shiftTrackNotes(SKYLINE_16.bass, 2),
+                    7: shiftTrackNotes(SKYLINE_16.bass, 5),
+                    11: shiftTrackNotes(SKYLINE_16.bass, 2),
+                    15: shiftTrackNotes(SKYLINE_16.bass, -2)
                 }, true),
-                lead: expand256Track(SUNSET_16.lead, {
-                    3: shiftTrackNotes(SUNSET_16.lead, 2),
-                    6: shiftTrackNotes(SUNSET_16.lead, 5),
+                lead: expand256Track(SKYLINE_16.lead, {
+                    3: shiftTrackNotes(SKYLINE_16.lead, 2),
+                    6: shiftTrackNotes(SKYLINE_16.lead, 5),
                     7: [587.33, 0, 0, 523.25, 493.88, 0, 0, 0, 440.00, 0, 0, 392.00, 349.23, 0, 0, 0],
-                    11: shiftTrackNotes(SUNSET_16.lead, 2),
-                    14: shiftTrackNotes(SUNSET_16.lead, 5),
+                    11: shiftTrackNotes(SKYLINE_16.lead, 2),
+                    14: shiftTrackNotes(SKYLINE_16.lead, 5),
                     15: [523.25, 0, 0, 493.88, 440.00, 0, 0, 0, 392.00, 0, 0, 0, 0, 0, 0, 0]
                 }, true)
             },
-            synthwave: {
-                baseBpm: 106, bassType: 'triangle', leadType: 'sawtooth', cutoff: 1280,
-                kick: expand256Track(SYNTHWAVE_16.kick, {
-                    7: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0],
-                    15: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0]
-                }),
-                snare: expand256Track(SYNTHWAVE_16.snare, {
-                    7: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
-                    15: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
-                }),
-                hat: expand256Track(SYNTHWAVE_16.hat, {
-                    7: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0],
-                    15: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0]
-                }),
-                bass: expand256Track(SYNTHWAVE_16.bass, {
-                    3: shiftTrackNotes(SYNTHWAVE_16.bass, 2),
-                    7: [82.41, 0, 0, 98.00, 0, 0, 87.31, 0, 73.42, 0, 0, 82.41, 0, 0, 0, 0],
-                    11: shiftTrackNotes(SYNTHWAVE_16.bass, 3),
-                    15: [82.41, 0, 0, 110.00, 0, 0, 98.00, 0, 73.42, 0, 0, 82.41, 0, 0, 0, 0]
-                }, true),
-                lead: expand256Track(SYNTHWAVE_16.lead, {
-                    3: shiftTrackNotes(SYNTHWAVE_16.lead, 2),
-                    7: [587.33, 0, 0, 523.25, 0, 493.88, 0, 0, 440.00, 0, 0, 392.00, 0, 0, 0, 0],
-                    11: shiftTrackNotes(SYNTHWAVE_16.lead, 3),
-                    15: [554.37, 0, 0, 493.88, 0, 440.00, 0, 0, 392.00, 0, 0, 440.00, 0, 0, 0, 0]
-                }, true)
-            },
-            nordic: {
+            peaks: {
                 baseBpm: 104, bassType: 'triangle', leadType: 'sine', cutoff: 1320,
-                kick: expand256Track(NORDIC_16.kick, {
+                kick: expand256Track(PEAKS_16.kick, {
                     7: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0],
                     15: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0]
                 }),
@@ -1588,70 +1423,46 @@
                     7: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
                     15: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
                 }),
-                hat: expand256Track(NORDIC_16.hat),
-                bass: expand256Track(NORDIC_16.bass, {
-                    3: shiftTrackNotes(NORDIC_16.bass, 3),
-                    7: shiftTrackNotes(NORDIC_16.bass, 5),
-                    11: shiftTrackNotes(NORDIC_16.bass, 3),
-                    15: shiftTrackNotes(NORDIC_16.bass, 7)
+                hat: expand256Track(PEAKS_16.hat),
+                bass: expand256Track(PEAKS_16.bass, {
+                    3: shiftTrackNotes(PEAKS_16.bass, 3),
+                    7: shiftTrackNotes(PEAKS_16.bass, 5),
+                    11: shiftTrackNotes(PEAKS_16.bass, 3),
+                    15: shiftTrackNotes(PEAKS_16.bass, 7)
                 }, true),
-                lead: expand256Track(NORDIC_16.lead, {
-                    2: shiftTrackNotes(NORDIC_16.lead, 2),
-                    3: shiftTrackNotes(NORDIC_16.lead, 3),
-                    6: shiftTrackNotes(NORDIC_16.lead, 2),
+                lead: expand256Track(PEAKS_16.lead, {
+                    2: shiftTrackNotes(PEAKS_16.lead, 2),
+                    3: shiftTrackNotes(PEAKS_16.lead, 3),
+                    6: shiftTrackNotes(PEAKS_16.lead, 2),
                     7: [783.99, 0, 698.46, 659.25, 587.33, 523.25, 493.88, 0, 440.00, 0, 493.88, 523.25, 587.33, 659.25, 783.99, 0],
-                    10: shiftTrackNotes(NORDIC_16.lead, 2),
-                    11: shiftTrackNotes(NORDIC_16.lead, 3),
-                    14: shiftTrackNotes(NORDIC_16.lead, 5),
+                    10: shiftTrackNotes(PEAKS_16.lead, 2),
+                    11: shiftTrackNotes(PEAKS_16.lead, 3),
+                    14: shiftTrackNotes(PEAKS_16.lead, 5),
                     15: [880.00, 0, 783.99, 698.46, 659.25, 587.33, 523.25, 0, 493.88, 0, 440.00, 0, 392.00, 0, 0, 0]
                 }, true)
             },
-            retro16: {
-                baseBpm: 122, bassType: 'square', leadType: 'square', cutoff: 1850,
-                kick: expand256Track(RETRO16_16.kick, {
-                    7: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1],
-                    15: [1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+            jungle: {
+                baseBpm: 112, bassType: 'triangle', leadType: 'triangle', cutoff: 1450,
+                kick: expand256Track(JUNGLE_16.kick, {
+                    7: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+                    15: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0]
                 }),
-                snare: expand256Track(RETRO16_16.snare, {
+                snare: expand256Track(JUNGLE_16.snare, {
                     7: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1],
-                    15: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1]
+                    15: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0]
                 }),
-                hat: expand256Track(RETRO16_16.hat),
-                bass: expand256Track(RETRO16_16.bass, {
-                    3: shiftTrackNotes(RETRO16_16.bass, 5),
-                    7: shiftTrackNotes(RETRO16_16.bass, 7),
-                    11: shiftTrackNotes(RETRO16_16.bass, 5),
-                    15: [130.81, 0, 164.81, 0, 196.00, 0, 246.94, 0, 261.63, 0, 246.94, 220.00, 196.00, 164.81, 146.83, 130.81]
+                hat: expand256Track(JUNGLE_16.hat),
+                bass: expand256Track(JUNGLE_16.bass, {
+                    3: shiftTrackNotes(JUNGLE_16.bass, 2),
+                    7: shiftTrackNotes(JUNGLE_16.bass, 5),
+                    11: shiftTrackNotes(JUNGLE_16.bass, 3),
+                    15: shiftTrackNotes(JUNGLE_16.bass, 7)
                 }, true),
-                lead: expand256Track(RETRO16_16.lead, {
-                    3: shiftTrackNotes(RETRO16_16.lead, 5),
-                    7: [1046.50, 987.77, 880.00, 783.99, 659.25, 587.33, 523.25, 0, 587.33, 659.25, 783.99, 0, 880.00, 783.99, 659.25, 587.33],
-                    11: shiftTrackNotes(RETRO16_16.lead, 5),
-                    15: [1046.50, 0, 987.77, 880.00, 783.99, 0, 880.00, 987.77, 1046.50, 0, 783.99, 0, 659.25, 0, 587.33, 523.25]
-                }, true)
-            },
-            ega1991: {
-                baseBpm: 124, bassType: 'triangle', leadType: 'square', cutoff: 1650,
-                kick: expand256Track(EGA1991_16.kick, {
-                    7: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1],
-                    15: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1]
-                }),
-                snare: expand256Track(EGA1991_16.snare, {
-                    7: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1],
-                    15: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1]
-                }),
-                hat: expand256Track(EGA1991_16.hat),
-                bass: expand256Track(EGA1991_16.bass, {
-                    3: shiftTrackNotes(EGA1991_16.bass, 5),
-                    7: shiftTrackNotes(EGA1991_16.bass, 7),
-                    11: shiftTrackNotes(EGA1991_16.bass, 5),
-                    15: shiftTrackNotes(EGA1991_16.bass, 7)
-                }, true),
-                lead: expand256Track(EGA1991_16.lead, {
-                    3: shiftTrackNotes(EGA1991_16.lead, 5),
-                    7: [1174.66, 0, 987.77, 880.00, 783.99, 0, 739.99, 0, 659.25, 0, 587.33, 0, 523.25, 0, 493.88, 587.33],
-                    11: shiftTrackNotes(EGA1991_16.lead, 5),
-                    15: [1174.66, 987.77, 880.00, 783.99, 739.99, 659.25, 587.33, 0, 739.99, 880.00, 987.77, 1174.66, 987.77, 880.00, 739.99, 587.33]
+                lead: expand256Track(JUNGLE_16.lead, {
+                    3: shiftTrackNotes(JUNGLE_16.lead, 2),
+                    7: [659.25, 0, 587.33, 523.25, 0, 493.88, 440.00, 0, 392.00, 0, 440.00, 493.88, 0, 523.25, 493.88, 0],
+                    11: shiftTrackNotes(JUNGLE_16.lead, 3),
+                    15: [783.99, 0, 659.25, 587.33, 0, 523.25, 493.88, 0, 440.00, 0, 392.00, 0, 392.00, 0, 0, 0]
                 }, true)
             }
         };
@@ -1660,6 +1471,7 @@
             constructor(audioEngine) {
                 this.audio = audioEngine;
                 this.timerId = null;
+                this.syncTimeoutId = null;
                 this.step = 0;
                 this.running = false;
                 this.activeSceneId = null;
@@ -1686,7 +1498,8 @@
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(heavy ? 110 : 135, now);
                 osc.frequency.exponentialRampToValueAtTime(heavy ? 28 : 38, now + (heavy ? 0.20 : 0.13));
-                gain.gain.setValueAtTime(heavy ? 0.14 : 0.10, now);
+                gain.gain.setValueAtTime(0.0005, now);
+                gain.gain.linearRampToValueAtTime(heavy ? 0.14 : 0.10, now + 0.008);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.22 : 0.15));
                 osc.connect(gain);
                 gain.connect(ctx.destination);
@@ -1703,7 +1516,8 @@
                 bp.frequency.setValueAtTime(1650, now);
                 bp.Q.value = 1.1;
                 const gain = ctx.createGain();
-                gain.gain.setValueAtTime(0.045, now);
+                gain.gain.setValueAtTime(0.0005, now);
+                gain.gain.linearRampToValueAtTime(0.045, now + 0.006);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
                 src.connect(bp);
                 bp.connect(gain);
@@ -1720,7 +1534,8 @@
                 hp.type = 'highpass';
                 hp.frequency.setValueAtTime(6800, now);
                 const gain = ctx.createGain();
-                gain.gain.setValueAtTime(soft ? 0.014 : 0.022, now);
+                gain.gain.setValueAtTime(0.0005, now);
+                gain.gain.linearRampToValueAtTime(soft ? 0.014 : 0.022, now + 0.004);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
                 src.connect(hp);
                 hp.connect(gain);
@@ -1741,7 +1556,7 @@
                 filter.frequency.setValueAtTime(Math.max(240, cutoff), now);
                 filter.Q.value = 2.2;
                 gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+                gain.gain.linearRampToValueAtTime(peak, now + 0.014);
                 gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
                 osc.connect(filter);
                 filter.connect(gain);
@@ -1757,7 +1572,7 @@
                     const now = ctx.currentTime;
                     const isHeavy = gravShift.id === 'jupiter';
                     const isMoon = gravShift.id === 'moon';
-                    const isChaotic = scene === HYBRID_SCENE_TRACKS.synthwave;
+                    const isChaotic = scene === HYBRID_SCENE_TRACKS.jungle;
 
                     if (scene.kick[idx]) this.hitKick(ctx, now, isHeavy);
                     if (scene.snare[idx]) this.hitSnare(ctx, now);
@@ -1792,6 +1607,10 @@
             }
 
             clearTimer() {
+                if (this.syncTimeoutId) {
+                    clearTimeout(this.syncTimeoutId);
+                    this.syncTimeoutId = null;
+                }
                 if (this.timerId) {
                     clearInterval(this.timerId);
                     this.timerId = null;
@@ -1804,9 +1623,8 @@
                     this.clearTimer();
                     return;
                 }
-                const scene = HYBRID_SCENE_TRACKS[themeId] || HYBRID_SCENE_TRACKS.sunset;
+                const scene = HYBRID_SCENE_TRACKS[themeId] || HYBRID_SCENE_TRACKS.skyline;
                 const gravShift = this.getGravityShift(gravityVal);
-                const contextKey = `${themeId}|${gravShift.id}`;
 
                 if (this.running && this.activeSceneId === themeId && this.activeGravKey === gravShift.id) {
                     return;
@@ -1820,23 +1638,31 @@
                     return;
                 }
 
-                const bpm = scene.baseBpm * gravShift.tempoMult;
-                const stepMs = (60 / bpm / 4) * 1000;
-                const stepSec = stepMs / 1000;
-                this.running = true;
-
-                const tick = () => {
+                const startScheduler = () => {
                     if (!this.audio.enabled || !this.audio.ctx || this.audio.ctx.state !== 'running') return;
-                    const curScene = HYBRID_SCENE_TRACKS[state.themeId] || HYBRID_SCENE_TRACKS.sunset;
+                    const curScene = HYBRID_SCENE_TRACKS[state.themeId] || HYBRID_SCENE_TRACKS.skyline;
                     const curGrav = this.getGravityShift(state.gravity);
-                    const curStepSec = (60 / (curScene.baseBpm * curGrav.tempoMult) / 4);
-                    this.playStep(curScene, curGrav, this.step, curStepSec);
-                    this.step = (this.step + 1) % 256;
+                    const bpm = curScene.baseBpm * curGrav.tempoMult;
+                    const stepMs = Math.max(85, (60 / bpm / 4) * 1000);
+                    this.running = true;
+
+                    const tick = () => {
+                        if (!this.audio.enabled || !this.audio.ctx || this.audio.ctx.state !== 'running') return;
+                        const s = HYBRID_SCENE_TRACKS[state.themeId] || HYBRID_SCENE_TRACKS.skyline;
+                        const g = this.getGravityShift(state.gravity);
+                        const stepSec = (60 / (s.baseBpm * g.tempoMult) / 4);
+                        this.playStep(s, g, this.step, stepSec);
+                        this.step = (this.step + 1) % 256;
+                    };
+
+                    tick();
+                    this.timerId = setInterval(tick, stepMs);
                 };
 
-                tick();
-                this.timerId = setInterval(tick, stepMs);
-                void contextKey;
+                this.syncTimeoutId = setTimeout(() => {
+                    this.syncTimeoutId = null;
+                    startScheduler();
+                }, 45);
             }
         }
 
@@ -1886,8 +1712,9 @@
             inMenu: true,
             matchActive: false,
             festiveMode: false,
-            themeId: 'sunset',
-            mode: '1P',
+            themeId: 'skyline',
+            mode: 'free',
+            ladderRung: 1,
             aiDifficulty: 'normal',
             touchFireMode: 'precision',
             p1Name: 'Player 1',
@@ -2099,7 +1926,7 @@
 
         // --- 4. THEME SWITCHER & CRATER-PRESERVING TERRAIN REBUILDER ---
         function getTheme() {
-            return COLOR_TEMPLATES[state.themeId] || COLOR_TEMPLATES.sunset;
+            return COLOR_TEMPLATES[state.themeId] || COLOR_TEMPLATES.skyline;
         }
 
         function applyColorTemplate(themeId) {
@@ -2113,8 +1940,6 @@
             const metaTheme = document.getElementById('metaThemeColor');
             if (metaTheme) metaTheme.setAttribute('content', theme.themeHex);
 
-            mainCanvas.classList.toggle('pixelated-canvas', theme.isRetroEGA);
-
             document.querySelectorAll('#themeChips .chip-option').forEach(btn => {
                 btn.classList.toggle('selected', btn.dataset.theme === themeId);
             });
@@ -2126,7 +1951,7 @@
             soundtrack.sync(state.themeId, state.gravity, audio.enabled);
         }
 
-        // --- 5. PROCEDURAL SKYLINE, EXTENDED PARALLAX & DESTRUCTIBLE BUFFER ---
+        // --- 5. PROCEDURAL TERRAIN, EXTENDED PARALLAX & DESTRUCTIBLE BUFFER ---
         function initAtmosphericProps() {
             state.stars = [];
             for (let i = 0; i < 140; i++) {
@@ -2287,23 +2112,23 @@
         function rebuildTerrainBuffer() {
             const theme = getTheme();
             terrainCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+            if (theme.id === 'peaks') {
+                rebuildMountainPeaksTerrain(theme);
+            } else if (theme.id === 'jungle') {
+                rebuildJungleTerrain(theme);
+            } else {
+                rebuildCitySkylineTerrain(theme);
+            }
+
+            state.craters.forEach(c => applyCraterToTerrainCanvas(c.x, c.y, c.rx, c.ry));
+        }
+
+        function rebuildCitySkylineTerrain(theme) {
             const paletteList = theme.buildings;
 
             state.buildings.forEach(b => {
                 const pal = paletteList[b.styleIdx % paletteList.length];
-
-                if (theme.isRetroEGA) {
-                    terrainCtx.fillStyle = pal.base;
-                    terrainCtx.fillRect(b.x, b.y, b.width, b.height);
-                    terrainCtx.strokeStyle = '#000000';
-                    terrainCtx.lineWidth = 1;
-                    terrainCtx.strokeRect(b.x + 0.5, b.y + 0.5, b.width - 1, b.height - 1);
-                    b.windows.forEach(w => {
-                        terrainCtx.fillStyle = w.isLit ? theme.winLit[0] : theme.winDark;
-                        terrainCtx.fillRect(w.x, w.y, w.w - 1, w.h - 1);
-                    });
-                    return;
-                }
 
                 const grad = terrainCtx.createLinearGradient(b.x, b.y, b.x + b.width, b.y);
                 grad.addColorStop(0.0, pal.light);
@@ -2321,12 +2146,6 @@
 
                 terrainCtx.fillStyle = pal.trim;
                 terrainCtx.fillRect(b.x - 1, b.y, b.width + 2, 4);
-
-                if (theme.id === 'synthwave') {
-                    terrainCtx.fillStyle = pal.trim;
-                    terrainCtx.fillRect(b.x + 1, b.y, 2, b.height);
-                    terrainCtx.fillRect(b.x + b.width - 3, b.y, 2, b.height);
-                }
 
                 if (!b.hasGorilla) {
                     drawRooftopArchitecture(terrainCtx, b, pal);
@@ -2348,8 +2167,312 @@
                     }
                 });
             });
+        }
 
-            state.craters.forEach(c => applyCraterToTerrainCanvas(c.x, c.y, c.rx, c.ry));
+        function rebuildMountainPeaksTerrain(theme) {
+            const paletteList = theme.buildings;
+            const bCount = state.buildings.length;
+
+            const passOrder = state.buildings
+                .map((b, idx) => ({ b, idx }))
+                .sort((a, b) => (a.b.y + (a.idx % 3) * 14) - (b.b.y + (b.idx % 3) * 14));
+
+            passOrder.forEach(({ b, idx }) => {
+                const pal = paletteList[b.styleIdx % paletteList.length];
+                const cx = b.x + b.width * 0.5;
+
+                const baseHalfSpan = Math.max(58, b.width * (0.95 + ((idx % 3) * 0.16)));
+                const leftFootX = cx - baseHalfSpan;
+                const rightFootX = cx + baseHalfSpan;
+
+                const heightTierOffset = ((idx * 31 + Math.round(b.width)) % 54) - 27;
+                const summitY = b.hasGorilla
+                    ? b.y
+                    : Math.max(46, Math.min(SKYLINE_BOTTOM - 54, b.y + heightTierOffset));
+
+                const summitFlatHalfW = b.hasGorilla ? Math.max(16, b.width * 0.28) : 0;
+                const ridgeJitterL = ((idx % 2 === 0) ? -1 : 1) * (4 + (idx % 4) * 2);
+                const ridgeJitterR = ((idx % 3 === 0) ? 1 : -1) * (4 + (idx % 3) * 2);
+
+                terrainCtx.save();
+
+                const rockGrad = terrainCtx.createLinearGradient(leftFootX, summitY, rightFootX, SKYLINE_BOTTOM);
+                rockGrad.addColorStop(0.0, pal.light);
+                rockGrad.addColorStop(0.45, pal.base);
+                rockGrad.addColorStop(1.0, pal.dark);
+
+                terrainCtx.beginPath();
+                terrainCtx.moveTo(leftFootX, SKYLINE_BOTTOM);
+                if (b.hasGorilla) {
+                    terrainCtx.lineTo(cx - summitFlatHalfW - 14, summitY + 14);
+                    terrainCtx.lineTo(cx - summitFlatHalfW - 4, summitY + 3);
+                    terrainCtx.lineTo(cx - summitFlatHalfW, summitY);
+                    terrainCtx.lineTo(cx + summitFlatHalfW, summitY);
+                    terrainCtx.lineTo(cx + summitFlatHalfW + 4, summitY + 3);
+                    terrainCtx.lineTo(cx + summitFlatHalfW + 14, summitY + 14);
+                } else {
+                    terrainCtx.lineTo(cx - baseHalfSpan * 0.36, summitY + (SKYLINE_BOTTOM - summitY) * 0.32 + ridgeJitterL);
+                    terrainCtx.lineTo(cx - 5, summitY + 9);
+                    terrainCtx.lineTo(cx, summitY);
+                    terrainCtx.lineTo(cx + 6, summitY + 10);
+                    terrainCtx.lineTo(cx + baseHalfSpan * 0.36, summitY + (SKYLINE_BOTTOM - summitY) * 0.34 + ridgeJitterR);
+                }
+                terrainCtx.lineTo(rightFootX, SKYLINE_BOTTOM);
+                terrainCtx.closePath();
+
+                terrainCtx.fillStyle = rockGrad;
+                terrainCtx.fill();
+
+                terrainCtx.beginPath();
+                terrainCtx.moveTo(cx, summitY);
+                if (b.hasGorilla) {
+                    terrainCtx.lineTo(cx + summitFlatHalfW, summitY);
+                    terrainCtx.lineTo(cx + summitFlatHalfW + 14, summitY + 14);
+                } else {
+                    terrainCtx.lineTo(cx + 6, summitY + 10);
+                    terrainCtx.lineTo(cx + baseHalfSpan * 0.36, summitY + (SKYLINE_BOTTOM - summitY) * 0.34 + ridgeJitterR);
+                }
+                terrainCtx.lineTo(rightFootX, SKYLINE_BOTTOM);
+                terrainCtx.lineTo(cx + 6, SKYLINE_BOTTOM);
+                terrainCtx.closePath();
+                terrainCtx.fillStyle = 'rgba(8, 18, 30, 0.28)';
+                terrainCtx.fill();
+
+                const totalH = Math.max(40, SKYLINE_BOTTOM - summitY);
+                const snowDepth = Math.min(totalH * 0.44, 34 + (idx % 4) * 7);
+                terrainCtx.fillStyle = '#f0f9ff';
+                terrainCtx.beginPath();
+                if (b.hasGorilla) {
+                    terrainCtx.moveTo(cx - summitFlatHalfW - 8, summitY + 8);
+                    terrainCtx.lineTo(cx - summitFlatHalfW, summitY);
+                    terrainCtx.lineTo(cx + summitFlatHalfW, summitY);
+                    terrainCtx.lineTo(cx + summitFlatHalfW + 8, summitY + 8);
+                    terrainCtx.lineTo(cx + summitFlatHalfW * 0.45, summitY + snowDepth * 0.55);
+                    terrainCtx.lineTo(cx, summitY + snowDepth * 0.35);
+                    terrainCtx.lineTo(cx - summitFlatHalfW * 0.45, summitY + snowDepth * 0.65);
+                } else {
+                    const sLeftX = cx - baseHalfSpan * 0.22;
+                    const sRightX = cx + baseHalfSpan * 0.22;
+                    terrainCtx.moveTo(sLeftX, summitY + snowDepth * 0.95);
+                    terrainCtx.lineTo(cx - 5, summitY + 9);
+                    terrainCtx.lineTo(cx, summitY);
+                    terrainCtx.lineTo(cx + 6, summitY + 10);
+                    terrainCtx.lineTo(sRightX, summitY + snowDepth * 0.90);
+                    terrainCtx.lineTo(cx + baseHalfSpan * 0.09, summitY + snowDepth * 0.62);
+                    terrainCtx.lineTo(cx + 2, summitY + snowDepth * 0.85);
+                    terrainCtx.lineTo(cx - baseHalfSpan * 0.08, summitY + snowDepth * 0.58);
+                }
+                terrainCtx.closePath();
+                terrainCtx.fill();
+
+                terrainCtx.fillStyle = 'rgba(148, 197, 233, 0.45)';
+                terrainCtx.beginPath();
+                terrainCtx.moveTo(cx, summitY);
+                terrainCtx.lineTo(cx + 6, summitY + 10);
+                terrainCtx.lineTo(cx + baseHalfSpan * 0.22, summitY + snowDepth * 0.90);
+                terrainCtx.lineTo(cx + 2, summitY + snowDepth * 0.85);
+                terrainCtx.closePath();
+                terrainCtx.fill();
+
+                terrainCtx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+                terrainCtx.lineWidth = 1.4;
+                terrainCtx.beginPath();
+                terrainCtx.moveTo(cx - baseHalfSpan * 0.14, summitY + snowDepth + 8);
+                terrainCtx.lineTo(cx - baseHalfSpan * 0.34, summitY + totalH * 0.68);
+                terrainCtx.moveTo(cx + baseHalfSpan * 0.14, summitY + snowDepth + 10);
+                terrainCtx.lineTo(cx + baseHalfSpan * 0.38, summitY + totalH * 0.74);
+                terrainCtx.stroke();
+
+                if (idx % 2 === 0 && idx < bCount - 1) {
+                    const mistY = SKYLINE_BOTTOM - 14;
+                    const mistGrad = terrainCtx.createLinearGradient(0, mistY - 14, 0, SKYLINE_BOTTOM);
+                    mistGrad.addColorStop(0, 'rgba(224, 242, 254, 0)');
+                    mistGrad.addColorStop(1, 'rgba(224, 242, 254, 0.18)');
+                    terrainCtx.fillStyle = mistGrad;
+                    terrainCtx.fillRect(leftFootX, mistY - 14, rightFootX - leftFootX, 14);
+                }
+
+                terrainCtx.restore();
+            });
+        }
+
+        function drawPalmOrBroadFrond(ctx, tipX, tipY, angleRad, length, spreadRad, mainColor, shadeColor) {
+            ctx.save();
+            ctx.translate(tipX, tipY);
+            ctx.rotate(angleRad);
+
+            ctx.strokeStyle = shadeColor;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(length * 0.55, -length * 0.16, length, length * 0.14);
+            ctx.stroke();
+
+            const segments = 6;
+            for (let i = 1; i <= segments; i++) {
+                const t = i / (segments + 1);
+                const fx = length * t;
+                const fy = -length * 0.16 * (1 - t) * t * 3.2 + length * 0.14 * t * t;
+                const leafLen = Math.sin(t * Math.PI) * (length * 0.32) + 3;
+
+                ctx.fillStyle = (i % 2 === 0) ? mainColor : shadeColor;
+                ctx.beginPath();
+                ctx.ellipse(fx, fy - leafLen * 0.45, 2.2, leafLen * 0.55, -0.35, 0, Math.PI * 2);
+                ctx.ellipse(fx, fy + leafLen * 0.45, 2.2, leafLen * 0.55, 0.35 + spreadRad * 0.1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        function rebuildJungleTerrain(theme) {
+            const paletteList = theme.buildings;
+
+            const bgOrder = state.buildings
+                .map((b, idx) => ({ b, idx }))
+                .sort((a, b) => b.b.y - a.b.y);
+
+            bgOrder.forEach(({ b, idx }) => {
+                const pal = paletteList[b.styleIdx % paletteList.length];
+                const cx = b.x + b.width * 0.5;
+
+                const tierHeights = [-38, 22, -16, 32, -26, 8];
+                const topY = b.hasGorilla
+                    ? b.y
+                    : Math.max(48, Math.min(SKYLINE_BOTTOM - 52, b.y + tierHeights[idx % tierHeights.length]));
+
+                const isPalm = !b.hasGorilla && (idx % 3 === 1);
+                const trunkW = isPalm ? 9 : Math.max(12, Math.min(20, b.width * 0.19));
+                const leanX = (idx % 2 === 0 ? 1 : -1) * (isPalm ? 14 : 7);
+                const trunkTopY = topY + (b.hasGorilla ? 12 : (isPalm ? 6 : 14));
+
+                terrainCtx.save();
+                terrainCtx.lineCap = 'round';
+                terrainCtx.lineJoin = 'round';
+
+                const trunkGrad = terrainCtx.createLinearGradient(cx - trunkW, topY, cx + trunkW, topY);
+                trunkGrad.addColorStop(0, '#7c5335');
+                trunkGrad.addColorStop(0.55, '#4e311c');
+                trunkGrad.addColorStop(1, '#26150a');
+
+                terrainCtx.strokeStyle = trunkGrad;
+                terrainCtx.lineWidth = trunkW;
+                terrainCtx.beginPath();
+                terrainCtx.moveTo(cx, SKYLINE_BOTTOM);
+                terrainCtx.quadraticCurveTo(
+                    cx + leanX * 0.55,
+                    (SKYLINE_BOTTOM + trunkTopY) * 0.52,
+                    cx + leanX,
+                    trunkTopY
+                );
+                terrainCtx.stroke();
+
+                terrainCtx.fillStyle = '#3b2312';
+                terrainCtx.beginPath();
+                terrainCtx.moveTo(cx - trunkW * 0.9, SKYLINE_BOTTOM);
+                terrainCtx.quadraticCurveTo(cx - trunkW * 0.35, SKYLINE_BOTTOM - 22, cx - trunkW * 0.2, SKYLINE_BOTTOM - 28);
+                terrainCtx.lineTo(cx + trunkW * 0.2, SKYLINE_BOTTOM - 28);
+                terrainCtx.quadraticCurveTo(cx + trunkW * 0.35, SKYLINE_BOTTOM - 22, cx + trunkW * 0.9, SKYLINE_BOTTOM);
+                terrainCtx.closePath();
+                terrainCtx.fill();
+
+                if (isPalm) {
+                    const crownX = cx + leanX;
+                    const crownY = trunkTopY;
+                    const frondAngles = [-2.65, -2.15, -1.57, -0.98, -0.48, -2.92, -0.22];
+                    frondAngles.forEach((ang, fIdx) => {
+                        const fLen = 28 + (fIdx % 3) * 6;
+                        drawPalmOrBroadFrond(
+                            terrainCtx,
+                            crownX,
+                            crownY,
+                            ang,
+                            fLen,
+                            0.2,
+                            (fIdx % 2 === 0) ? '#22c55e' : pal.light,
+                            pal.base
+                        );
+                    });
+
+                    terrainCtx.fillStyle = '#5c381e';
+                    terrainCtx.beginPath();
+                    terrainCtx.arc(crownX - 3, crownY + 3, 3.2, 0, Math.PI * 2);
+                    terrainCtx.arc(crownX + 3.5, crownY + 3.5, 3.0, 0, Math.PI * 2);
+                    terrainCtx.fill();
+                } else {
+                    const crownX = cx + leanX;
+                    const crownY = trunkTopY;
+                    const spreadW = Math.max(34, b.width * (b.hasGorilla ? 0.56 : 0.68));
+
+                    terrainCtx.strokeStyle = '#4e311c';
+                    terrainCtx.lineWidth = Math.max(4, trunkW * 0.35);
+                    terrainCtx.beginPath();
+                    terrainCtx.moveTo(cx + leanX * 0.7, crownY + 14);
+                    terrainCtx.lineTo(crownX - spreadW * 0.55, crownY + 2);
+                    terrainCtx.moveTo(cx + leanX * 0.7, crownY + 16);
+                    terrainCtx.lineTo(crownX + spreadW * 0.55, crownY + 3);
+                    terrainCtx.stroke();
+
+                    const puffs = [
+                        { dx: -spreadW * 0.62, dy: 9, rx: 15, ry: 11, c: pal.dark },
+                        { dx: spreadW * 0.62, dy: 9, rx: 15, ry: 11, c: pal.dark },
+                        { dx: -spreadW * 0.34, dy: 2, rx: 18, ry: 13, c: pal.base },
+                        { dx: spreadW * 0.34, dy: 2, rx: 18, ry: 13, c: pal.base },
+                        { dx: 0, dy: -2, rx: 22, ry: 14, c: pal.light },
+                        { dx: -spreadW * 0.16, dy: 5, rx: 14, ry: 10, c: pal.base },
+                        { dx: spreadW * 0.16, dy: 5, rx: 14, ry: 10, c: pal.base }
+                    ];
+
+                    puffs.forEach(p => {
+                        terrainCtx.fillStyle = p.c;
+                        terrainCtx.beginPath();
+                        terrainCtx.ellipse(crownX + p.dx, crownY + p.dy, p.rx, p.ry, 0, 0, Math.PI * 2);
+                        terrainCtx.fill();
+                    });
+
+                    if (b.hasGorilla) {
+                        terrainCtx.fillStyle = pal.base;
+                        terrainCtx.beginPath();
+                        terrainCtx.roundRect(b.x + 2, topY, b.width - 4, 14, 6);
+                        terrainCtx.fill();
+
+                        terrainCtx.fillStyle = pal.light;
+                        terrainCtx.beginPath();
+                        terrainCtx.roundRect(b.x + 4, topY, b.width - 8, 3.5, 2);
+                        terrainCtx.fill();
+                    }
+
+                    const vineCount = b.hasGorilla ? 2 : 3 + (idx % 2);
+                    for (let v = 0; v < vineCount; v++) {
+                        const tFrac = (vineCount === 1) ? 0.5 : (v / (vineCount - 1));
+                        const vx = (crownX - spreadW * 0.62) + tFrac * (spreadW * 1.24);
+                        if (b.hasGorilla && Math.abs(vx - b.x - b.width * 0.5) < 20) continue;
+
+                        const vyStart = topY + (b.hasGorilla ? 12 : 9);
+                        const vLen = 36 + ((idx * 19 + v * 27) % 72);
+                        const vEnd = Math.min(SKYLINE_BOTTOM - 10, vyStart + vLen);
+                        const sway = ((idx + v) % 2 === 0 ? 1 : -1) * 5;
+
+                        terrainCtx.strokeStyle = (v % 2 === 0) ? '#16a34a' : pal.trim;
+                        terrainCtx.lineWidth = 2;
+                        terrainCtx.beginPath();
+                        terrainCtx.moveTo(vx, vyStart);
+                        terrainCtx.quadraticCurveTo(vx + sway, (vyStart + vEnd) * 0.5, vx - sway * 0.4, vEnd);
+                        terrainCtx.stroke();
+
+                        for (let ly = vyStart + 11; ly < vEnd - 2; ly += 14) {
+                            const side = ((Math.round(ly) + v) % 2 === 0) ? 1 : -1;
+                            terrainCtx.fillStyle = (side > 0) ? pal.light : '#22c55e';
+                            terrainCtx.beginPath();
+                            terrainCtx.ellipse(vx + side * 4, ly, 4.5, 2.0, side * 0.45, 0, Math.PI * 2);
+                            terrainCtx.fill();
+                        }
+                    }
+                }
+
+                terrainCtx.restore();
+            });
         }
 
         function drawRooftopArchitecture(ctx, b, pal) {
@@ -2399,7 +2522,7 @@
 
         function applyCraterToTerrainCanvas(cx, cy, rx, ry) {
             const theme = getTheme();
-            if (!theme.isRetroEGA && theme.scorchColor !== 'transparent') {
+            if (theme.scorchColor && theme.scorchColor !== 'transparent') {
                 terrainCtx.save();
                 terrainCtx.globalCompositeOperation = 'source-atop';
                 terrainCtx.fillStyle = theme.scorchColor;
@@ -2424,23 +2547,8 @@
         }
 
         // --- 6. GORILLAS (+ FESTIVE SANTA HATS), CANDY CANES, AIM GAUGE & SUN ---
-        function drawFestiveSantaHat(ctx, cx, headY, playerIdx, isRetroEGA, jumpOffset) {
+        function drawFestiveSantaHat(ctx, cx, headY, playerIdx, jumpOffset) {
             const dir = (playerIdx === 0) ? -1 : 1;
-
-            if (isRetroEGA) {
-                const brimY = Math.round(headY - 8);
-                ctx.fillStyle = '#FF5555';
-                ctx.fillRect(cx - 7, brimY - 4, 14, 4);
-                ctx.fillRect(cx - 5 + dir * 2, brimY - 8, 10, 4);
-                ctx.fillRect(cx - 2 + dir * 6, brimY - 10, 5, 3);
-                ctx.fillRect(cx + dir * 9, brimY - 7, 3, 3);
-
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(cx - 9, brimY - 1, 18, 3);
-                ctx.fillRect(cx + dir * 11 - 1, brimY - 5, 4, 4);
-                return;
-            }
-
             const sway = Math.sin(state.animTime * 3.4 + playerIdx) * 0.9 - Math.min(4, (jumpOffset || 0) * 0.22);
             const brimY = headY - 6.8;
             const tipX = cx + dir * 13.5;
@@ -2502,39 +2610,6 @@
             const pal = theme.gorilla;
             const cx = Math.round(g.x);
             const bottomY = Math.round(g.y - (g.jumpOffset || 0));
-
-            if (theme.isRetroEGA) {
-                const x = Math.round(cx - 16);
-                const y = Math.round(bottomY - 34);
-                ctx.fillStyle = pal.furBase;
-                ctx.fillRect(x + 10, y, 12, 3);
-                ctx.fillRect(x + 8, y + 3, 16, 8);
-                ctx.fillRect(x + 6, y + 5, 2, 4);
-                ctx.fillRect(x + 24, y + 5, 2, 4);
-                ctx.fillRect(x + 9, y + 11, 14, 2);
-                ctx.fillRect(x + 6, y + 13, 20, 12);
-                ctx.fillRect(x + 8, y + 25, 16, 2);
-                ctx.fillRect(x + 7, y + 27, 6, 7);
-                ctx.fillRect(x + 19, y + 27, 6, 7);
-                ctx.fillStyle = pal.skin;
-                ctx.fillRect(x + 10, y + 4, 12, 1);
-                ctx.fillRect(x + 11, y + 6, 2, 2);
-                ctx.fillRect(x + 19, y + 6, 2, 2);
-                ctx.fillRect(x + 13, y + 9, 6, 1);
-                ctx.fillRect(x + 15, y + 14, 2, 7);
-                ctx.fillRect(x + 9, y + 18, 6, 1);
-                ctx.fillRect(x + 17, y + 18, 6, 1);
-                ctx.fillStyle = pal.furBase;
-                if (g.pose === 'LEFT_UP' || g.pose === 'BOTH_UP') ctx.fillRect(x + 1, y + 2, 5, 12);
-                else ctx.fillRect(x + 1, y + 14, 5, 13);
-                if (g.pose === 'RIGHT_UP' || g.pose === 'BOTH_UP') ctx.fillRect(x + 26, y + 2, 5, 12);
-                else ctx.fillRect(x + 26, y + 14, 5, 13);
-
-                if (state.festiveMode) {
-                    drawFestiveSantaHat(ctx, cx, y + 6, playerIdx, true, g.jumpOffset);
-                }
-                return;
-            }
 
             const breathe = (g.pose === 'IDLE') ? Math.sin(state.animTime * 3.4 + playerIdx) * 1.1 : 0;
             const bodyY = bottomY - 22 + breathe;
@@ -2667,7 +2742,7 @@
             }
 
             if (state.festiveMode) {
-                drawFestiveSantaHat(ctx, cx, headY, playerIdx, false, g.jumpOffset);
+                drawFestiveSantaHat(ctx, cx, headY, playerIdx, g.jumpOffset);
             }
 
             ctx.restore();
@@ -2813,37 +2888,6 @@
             const shocked = state.sun.shocked;
 
             ctx.save();
-            if (theme.isRetroEGA) {
-                ctx.strokeStyle = '#FFFF55';
-                ctx.lineWidth = 1.5;
-                for (let i = 0; i < 16; i++) {
-                    const a = (i / 16) * Math.PI * 2;
-                    ctx.beginPath();
-                    ctx.moveTo(cx, cy);
-                    ctx.lineTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30);
-                    ctx.stroke();
-                }
-                ctx.fillStyle = '#FFFF55';
-                ctx.beginPath();
-                ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#0000AA';
-                ctx.fillRect(cx - 7, cy - 6, 3, 3);
-                ctx.fillRect(cx + 4, cy - 6, 3, 3);
-                if (shocked) {
-                    ctx.beginPath();
-                    ctx.arc(cx, cy + 6, 4.5, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    ctx.beginPath();
-                    ctx.arc(cx, cy + 2, 7, 0.2, Math.PI - 0.2);
-                    ctx.lineWidth = 2;
-                    ctx.strokeStyle = '#0000AA';
-                    ctx.stroke();
-                }
-                ctx.restore();
-                return;
-            }
 
             const glowGrad = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 2.7);
             glowGrad.addColorStop(0, theme.sunCorona);
@@ -2876,12 +2920,6 @@
             ctx.beginPath();
             ctx.arc(cx, cy, r, 0, Math.PI * 2);
             ctx.fill();
-
-            if (theme.id === 'synthwave') {
-                ctx.fillStyle = '#1b0838';
-                ctx.fillRect(cx - r, cy + 9, r * 2, 2);
-                ctx.fillRect(cx - r, cy + 14, r * 2, 2.5);
-            }
 
             let targetDx = 0, targetDy = 0;
             if (state.banana.active) {
@@ -2970,25 +3008,6 @@
             ctx.rotate(state.banana.angleRad);
 
             if (state.festiveMode) {
-                if (theme.isRetroEGA) {
-                    const canePixels = [
-                        { x: -3, y: 6, c: '#FFFFFF' },
-                        { x: -3, y: 3, c: '#FF5555' },
-                        { x: -3, y: 0, c: '#FFFFFF' },
-                        { x: -3, y: -3, c: '#FF5555' },
-                        { x: -2, y: -6, c: '#FFFFFF' },
-                        { x: 1, y: -7, c: '#FF5555' },
-                        { x: 4, y: -6, c: '#FFFFFF' },
-                        { x: 5, y: -3, c: '#FF5555' }
-                    ];
-                    canePixels.forEach(p => {
-                        ctx.fillStyle = p.c;
-                        ctx.fillRect(p.x, p.y, 3, 3);
-                    });
-                    ctx.restore();
-                    return;
-                }
-
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 traceCandyCanePath(ctx);
@@ -3014,15 +3033,6 @@
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
 
-                ctx.restore();
-                return;
-            }
-
-            if (theme.isRetroEGA) {
-                ctx.fillStyle = '#FFFF55';
-                ctx.fillRect(-5, -4, 3, 8);
-                ctx.fillRect(-2, -6, 3, 3);
-                ctx.fillRect(-2, 3, 3, 3);
                 ctx.restore();
                 return;
             }
@@ -3294,7 +3304,25 @@
                 }
             }
 
-            if (bestDist > 68 && (state.cpuMemory.attempts >= 1 || state.aiDifficulty === 'hard')) {
+            let baseSpread = 9.5;
+            let learnRate = 3.2;
+            let highArcBias = (state.aiDifficulty === 'hard');
+
+            if (state.mode === 'ladder') {
+                const rung = Math.max(1, Math.min(10, Number(state.ladderRung) || 1));
+                const t = (rung - 1) / 9;
+                baseSpread = 16.5 * (1 - t) + 2.8 * t;
+                learnRate = 1.8 * (1 - t) + 3.2 * t;
+                highArcBias = (rung >= 6);
+            } else if (state.aiDifficulty === 'easy') {
+                baseSpread = 16.0;
+                learnRate = 2.0;
+            } else if (state.aiDifficulty === 'hard') {
+                baseSpread = 3.6;
+                learnRate = 2.4;
+            }
+
+            if (bestDist > 68 && (state.cpuMemory.attempts >= 1 || highArcBias)) {
                 chosenAngle = 74;
                 for (let v = 25; v <= 190; v += 1.5) {
                     const d = simulateTrajectoryForAI(chosenAngle, v, cpuG, targetG);
@@ -3305,14 +3333,12 @@
                 }
             }
 
-            let baseSpread = 9.5;
-            let learnRate = 3.2;
-            if (state.aiDifficulty === 'easy') { baseSpread = 16.0; learnRate = 2.0; }
-            else if (state.aiDifficulty === 'hard') { baseSpread = 3.6; learnRate = 2.4; }
-
             const maxSpread = Math.max(0.8, baseSpread - state.cpuMemory.attempts * learnRate);
             const jitterV = (Math.random() * 2 - 1) * maxSpread;
-            const jitterA = Math.round((Math.random() * 2 - 1) * Math.max(0, (state.aiDifficulty === 'hard' ? 1 : 3) - state.cpuMemory.attempts));
+            const maxAngleJitter = (state.mode === 'ladder')
+                ? Math.max(0, Math.round((10 - state.ladderRung) * 0.35) - state.cpuMemory.attempts)
+                : Math.max(0, (state.aiDifficulty === 'hard' ? 1 : 3) - state.cpuMemory.attempts);
+            const jitterA = Math.round((Math.random() * 2 - 1) * maxAngleJitter);
 
             const finalAngle = Math.max(15, Math.min(86, Math.round(chosenAngle + jitterA)));
             const finalVel = Math.max(15, Math.min(195, Math.round(bestVel + jitterV)));
@@ -3501,8 +3527,13 @@
                     if (state.scores[state.victory.winner] >= state.targetScore) {
                         state.phase = 'MATCH_OVER';
                         state.matchActive = false;
-                        const humanWon = (state.mode === '2P') || (state.victory.winner === 0);
+                        syncGravityLockUI();
+                        const humanWon = (state.mode === 'versus') || (state.victory.winner === 0);
                         if (humanWon) {
+                            if (state.mode === 'ladder' && state.victory.winner === 0 && state.ladderRung < 10) {
+                                state.ladderRung = Math.min(10, state.ladderRung + 1);
+                                syncLadderBadgeUI();
+                            }
                             audio.playMatchWinCheer();
                         } else {
                             audio.playMatchLoseWahWah();
@@ -3541,17 +3572,16 @@
             ctx.scale(view.scale, view.scale);
             ctx.translate(-view.camX, -view.camY);
 
-            if (theme.skyType === 'stars_synth' || theme.skyType === 'sunset' || theme.skyType === 'clouds_stars') {
-                const maxStarY = (theme.skyType === 'sunset') ? 210 : 340;
+            if (theme.skyType === 'sunset') {
                 state.stars.forEach(st => {
-                    if (st.y > maxStarY) return;
+                    if (st.y > 210) return;
                     const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(state.animTime * st.speed + st.phase));
                     ctx.fillStyle = `rgba(255, 255, 255, ${twinkle.toFixed(3)})`;
                     ctx.fillRect(st.x, st.y, st.size, st.size);
                 });
             }
 
-            if (!theme.isRetroEGA && theme.cloudColor !== 'transparent') {
+            if (theme.cloudColor !== 'transparent') {
                 ctx.fillStyle = theme.cloudColor;
                 state.clouds.forEach(c => {
                     ctx.beginPath();
@@ -3564,47 +3594,41 @@
 
             drawReactiveSunRemastered(ctx);
 
-            if (!theme.isRetroEGA) {
-                ctx.fillStyle = theme.parallaxFar;
-                state.parallaxFar.forEach(b => {
-                    const topY = SKYLINE_BOTTOM - b.h;
-                    ctx.fillRect(b.x, topY, b.w, b.h);
-                    if (b.hasSpire) ctx.fillRect(b.x + b.w * 0.45, topY - 22, 3, 22);
-                });
+            ctx.fillStyle = theme.parallaxFar;
+            state.parallaxFar.forEach(b => {
+                const topY = SKYLINE_BOTTOM - b.h;
+                ctx.fillRect(b.x, topY, b.w, b.h);
+                if (b.hasSpire) ctx.fillRect(b.x + b.w * 0.45, topY - 22, 3, 22);
+            });
 
-                ctx.fillStyle = theme.parallaxMid;
-                state.parallaxMid.forEach(b => {
-                    ctx.fillRect(b.x, SKYLINE_BOTTOM - b.h, b.w, b.h);
-                });
+            ctx.fillStyle = theme.parallaxMid;
+            state.parallaxMid.forEach(b => {
+                ctx.fillRect(b.x, SKYLINE_BOTTOM - b.h, b.w, b.h);
+            });
 
-                ctx.fillStyle = theme.parallaxWin;
-                state.parallaxMid.forEach(b => {
-                    b.dots.forEach(d => ctx.fillRect(d.x, d.y, 3, 4));
-                });
-            }
+            ctx.fillStyle = theme.parallaxWin;
+            state.parallaxMid.forEach(b => {
+                b.dots.forEach(d => ctx.fillRect(d.x, d.y, 3, 4));
+            });
 
-            if (!theme.isRetroEGA || state.festiveMode) {
-                ctx.fillStyle = state.festiveMode ? 'rgba(255, 255, 255, 0.82)' : theme.particleColor;
-                state.windMotes.forEach(m => {
-                    const r = state.festiveMode ? m.size * 1.15 : m.size;
-                    ctx.beginPath();
-                    ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            }
+            ctx.fillStyle = state.festiveMode ? 'rgba(255, 255, 255, 0.82)' : theme.particleColor;
+            state.windMotes.forEach(m => {
+                const r = state.festiveMode ? m.size * 1.15 : m.size;
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
+                ctx.fill();
+            });
 
             ctx.drawImage(terrainCanvas, 0, 0);
 
             ctx.fillStyle = theme.groundBg;
             ctx.fillRect(-800, SKYLINE_BOTTOM, WORLD_W + 1600, 500);
-            if (!theme.isRetroEGA) {
-                ctx.strokeStyle = theme.ui['--ui-border'];
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.moveTo(-800, SKYLINE_BOTTOM + 0.5);
-                ctx.lineTo(WORLD_W + 800, SKYLINE_BOTTOM + 0.5);
-                ctx.stroke();
-            }
+            ctx.strokeStyle = theme.ui['--ui-border'];
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-800, SKYLINE_BOTTOM + 0.5);
+            ctx.lineTo(WORLD_W + 800, SKYLINE_BOTTOM + 0.5);
+            ctx.stroke();
 
             drawTouchAimAndTrajectoryWorld(ctx);
 
@@ -3786,6 +3810,7 @@
         let toastTimeout = null;
         function hideTurnToast() {
             const toast = document.getElementById('turnToast');
+            if (!toast) return;
             toast.classList.add('opacity-0', '-translate-y-2');
             toast.classList.remove('opacity-100', 'translate-y-0');
         }
@@ -3794,6 +3819,7 @@
             if (state.inMenu) return;
             const toast = document.getElementById('turnToast');
             const toastTxt = document.getElementById('turnToastText');
+            if (!toast || !toastTxt) return;
             toastTxt.textContent = text;
             toast.classList.remove('opacity-0', '-translate-y-2');
             toast.classList.add('opacity-100', 'translate-y-0');
@@ -3812,7 +3838,7 @@
 
         function beginTurn() {
             state.aimDrag.active = false;
-            if (state.mode === '1P' && state.currentPlayer === 1) {
+            if (state.mode !== 'versus' && state.currentPlayer === 1) {
                 state.phase = 'CPU_THINKING';
                 state.cpuPlanned = computeAdaptiveCPUShot();
                 state.cpuTimer = 0.85;
@@ -3820,7 +3846,7 @@
             } else {
                 state.phase = 'INPUT';
                 const activeName = state.currentPlayer === 0 ? state.p1Name : state.p2Name;
-                if (state.mode === '2P' && !state.inMenu) {
+                if (state.mode === 'versus' && !state.inMenu) {
                     showTurnToast(`${activeName.toUpperCase()}'S TURN — DRAG TO AIM`);
                 }
             }
@@ -3841,9 +3867,8 @@
         const btnMenuResume = document.getElementById('btnMenuResume');
         const btnMenuResumeLabel = document.getElementById('btnMenuResumeLabel');
         const menuConfigSummary = document.getElementById('menuConfigSummary');
+        const newGameModePicker = document.getElementById('newGameModePicker');
 
-        const hudCardP1 = document.getElementById('hudCardP1');
-        const hudCardP2 = document.getElementById('hudCardP2');
         const hudP1Name = document.getElementById('hudP1Name');
         const hudP2Name = document.getElementById('hudP2Name');
         const hudP1Score = document.getElementById('hudP1Score');
@@ -3852,9 +3877,11 @@
         const hudP2Shot = document.getElementById('hudP2Shot');
         const p1Dot = document.getElementById('p1Dot');
         const p2Dot = document.getElementById('p2Dot');
-
+        const hudCardP1 = document.getElementById('hudCardP1');
+        const hudCardP2 = document.getElementById('hudCardP2');
         const windArrowIcon = document.getElementById('windArrowIcon');
         const windHudText = document.getElementById('windHudText');
+        const ladderHudBadge = document.getElementById('ladderHudBadge');
         const sliderAngle = document.getElementById('sliderAngle');
         const sliderVelocity = document.getElementById('sliderVelocity');
         const lblAngleVal = document.getElementById('lblAngleVal');
@@ -3880,60 +3907,131 @@
         }
 
         function updateMenuSummary() {
-            const themeIcons = { sunset: '🌅', synthwave: '🌆', nordic: '🏔️', retro16: '🕹️', ega1991: '💾' };
+            const themeIcons = { skyline: '🌅', peaks: '🏔️', jungle: '🌴' };
             const theme = getTheme();
             const diffLabel = state.aiDifficulty.charAt(0).toUpperCase() + state.aiDifficulty.slice(1);
-            const modeLabel = (state.mode === '1P')
-                ? `🤖 1P vs CPU (${diffLabel})`
-                : '👥 2P Pass & Play';
-            const festiveTag = state.festiveMode ? ' • 🎅 Festive' : '';
+            const rung = Math.max(1, Math.min(10, Number(state.ladderRung) || 1));
 
-            menuConfigSummary.textContent = `${modeLabel} • ${themeIcons[state.themeId] || '🎨'} ${theme.name} • 🏆 First to ${state.targetScore}${festiveTag}`;
-
-            const canResume = state.matchActive && state.phase !== 'MATCH_OVER';
-            btnMenuResume.classList.toggle('hidden', !canResume);
-            if (canResume) {
-                btnMenuResumeLabel.textContent = `RESUME GAME (${state.scores[0]} – ${state.scores[1]})`;
+            let modeLabel = `🎮 Free Play (${diffLabel})`;
+            if (state.mode === 'ladder') {
+                modeLabel = `📈 Ladder Rung ${rung}/10`;
+            } else if (state.mode === 'versus') {
+                modeLabel = '👥 Versus 2P';
             }
 
-            document.getElementById('settingsFooterInGame').classList.toggle('hidden', state.inMenu);
-            document.getElementById('settingsFooterMenu').classList.toggle('hidden', !state.inMenu);
+            const targetLabel = (state.mode === 'ladder') ? '🏆 First to 3' : `🏆 First to ${state.targetScore}`;
+            const festiveTag = state.festiveMode ? ' • 🎅 Festive' : '';
+
+            if (menuConfigSummary) {
+                menuConfigSummary.textContent = `${modeLabel} • ${themeIcons[state.themeId] || '🎨'} ${theme.name} • ${targetLabel}${festiveTag}`;
+            }
+
+            const canResume = state.matchActive && state.phase !== 'MATCH_OVER';
+            if (btnMenuResume) {
+                btnMenuResume.classList.toggle('hidden', !canResume);
+                if (canResume && btnMenuResumeLabel) {
+                    btnMenuResumeLabel.textContent = `RESUME GAME (${state.scores[0]} – ${state.scores[1]})`;
+                }
+            }
+
+            const footerInGame = document.getElementById('settingsFooterInGame');
+            const footerMenu = document.getElementById('settingsFooterMenu');
+            if (footerInGame) footerInGame.classList.toggle('hidden', state.inMenu);
+            if (footerMenu) footerMenu.classList.toggle('hidden', !state.inMenu);
         }
 
         function setGameplayHUDVisible(visible) {
-            topHudBar.classList.toggle('hud-hidden', !visible);
-            bottomDeckWrapper.classList.toggle('hud-hidden', !visible);
-            requestAnimationFrame(() => resizeDisplayCanvas());
+            if (topHudBar) topHudBar.classList.toggle('hud-hidden', !visible);
+            if (bottomDeckWrapper) bottomDeckWrapper.classList.toggle('hud-hidden', !visible);
+            syncGravityLockUI();
+            requestAnimationFrame(() => {
+                try {
+                    resizeDisplayCanvas();
+                } catch (e) {}
+            });
         }
 
         function openMainMenu() {
             state.inMenu = true;
             state.aimDrag.active = false;
+            if (newGameModePicker) newGameModePicker.classList.add('hidden');
+            if (state.mode === 'ladder') {
+                state.ladderRung = 1;
+                syncLadderBadgeUI();
+            }
             hideTurnToast();
-            document.getElementById('settingsOverlay').classList.add('hidden-sheet');
-            document.getElementById('victoryModal').classList.add('hidden');
+            const settingsEl = document.getElementById('settingsOverlay');
+            const victoryEl = document.getElementById('victoryModal');
+            if (settingsEl) settingsEl.classList.add('hidden-sheet');
+            if (victoryEl) victoryEl.classList.add('hidden');
             setGameplayHUDVisible(false);
             updateMenuSummary();
-            mainMenuOverlay.classList.remove('menu-hidden');
+            syncGravityLockUI();
+            if (mainMenuOverlay) mainMenuOverlay.classList.remove('menu-hidden');
         }
 
-        function startNewGameFromMenu() {
+        function setModeForMatch(nextMode) {
+            const prevWasVersus = (state.mode === 'versus');
+            const nextIsVersus = (nextMode === 'versus');
+            const saved = loadSavedNames();
+
+            state.mode = nextMode;
+            state.ladderRung = 1;
+            if (prevWasVersus !== nextIsVersus) {
+                state.p2Name = nextIsVersus
+                    ? sanitizePlayerName(saved.p2Name2P, 'Player 2')
+                    : sanitizePlayerName(saved.p2Name1P, 'CPU Kong');
+                syncNameInputsFromState();
+            }
+            syncGameModeUI();
+            updateMenuSummary();
+        }
+
+        function startNewGameWithMode(chosenMode) {
+            if (chosenMode) {
+                setModeForMatch(chosenMode);
+            }
             audio.playTick();
+            if (newGameModePicker) newGameModePicker.classList.add('hidden');
             state.inMenu = false;
             state.matchActive = true;
             state.scores = [0, 0];
-            mainMenuOverlay.classList.add('menu-hidden');
-            document.getElementById('settingsOverlay').classList.add('hidden-sheet');
-            document.getElementById('victoryModal').classList.add('hidden');
+            if (state.mode === 'ladder') {
+                state.ladderRung = 1;
+                syncLadderBadgeUI();
+            }
+            if (mainMenuOverlay) mainMenuOverlay.classList.add('menu-hidden');
+            const settingsEl = document.getElementById('settingsOverlay');
+            const victoryEl = document.getElementById('victoryModal');
+            if (settingsEl) settingsEl.classList.add('hidden-sheet');
+            if (victoryEl) victoryEl.classList.add('hidden');
             setGameplayHUDVisible(true);
             startNewRound(0);
             const projIcon = state.festiveMode ? '🍬' : '🍌';
-            showTurnToast(`DRAG NEAR GORILLA TO AIM • TAP THROW ${projIcon}`);
+            if (state.mode === 'ladder') {
+                showTurnToast(`LADDER RUNG 1/10 • FIRST TO 3 ${projIcon}`);
+            } else {
+                showTurnToast(`DRAG NEAR GORILLA TO AIM • TAP THROW ${projIcon}`);
+            }
+        }
+
+        function startNewGameFromMenu() {
+            startNewGameWithMode(state.mode);
+        }
+
+        function toggleNewGameModePicker() {
+            audio.playTick();
+            if (!newGameModePicker) {
+                startNewGameFromMenu();
+                return;
+            }
+            newGameModePicker.classList.toggle('hidden');
         }
 
         function resumeGameFromMenu() {
             if (!state.matchActive || state.phase === 'MATCH_OVER') return;
             audio.playTick();
+            if (newGameModePicker) newGameModePicker.classList.add('hidden');
             state.inMenu = false;
             mainMenuOverlay.classList.add('menu-hidden');
             document.getElementById('settingsOverlay').classList.add('hidden-sheet');
@@ -3949,42 +4047,53 @@
             const pIdx = state.currentPlayer;
             const isHumanTurn = (state.phase === 'INPUT');
 
-            hudP1Name.textContent = state.p1Name;
-            hudP2Name.textContent = state.p2Name;
-            hudP1Score.textContent = String(state.scores[0]);
-            hudP2Score.textContent = String(state.scores[1]);
+            if (hudP1Name) hudP1Name.textContent = state.p1Name;
+            if (hudP2Name) hudP2Name.textContent = state.p2Name;
+            if (hudP1Score) hudP1Score.textContent = String(state.scores[0]);
+            if (hudP2Score) hudP2Score.textContent = String(state.scores[1]);
 
-            hudCardP1.classList.toggle('active-turn', pIdx === 0);
-            hudCardP2.classList.toggle('active-turn', pIdx === 1);
-            p1Dot.style.opacity = pIdx === 0 ? '1' : '0.3';
-            p2Dot.style.opacity = pIdx === 1 ? '1' : '0.3';
+            if (hudCardP1) hudCardP1.classList.toggle('active-turn', pIdx === 0);
+            if (hudCardP2) hudCardP2.classList.toggle('active-turn', pIdx === 1);
+            if (p1Dot) p1Dot.style.opacity = pIdx === 0 ? '1' : '0.3';
+            if (p2Dot) p2Dot.style.opacity = pIdx === 1 ? '1' : '0.3';
 
-            hudP1Shot.textContent = `${state.draftShots[0].angle}° • ${state.draftShots[0].velocity}`;
-            if (state.mode === '1P' && pIdx === 1 && state.phase === 'CPU_THINKING') {
-                const aTxt = state.cpuStep >= 1 ? `${state.cpuPlanned.angle}°` : '..';
-                const vTxt = state.cpuStep >= 2 ? `${state.cpuPlanned.velocity}` : '..';
-                hudP2Shot.textContent = `${aTxt} • ${vTxt}`;
-            } else {
-                hudP2Shot.textContent = `${state.draftShots[1].angle}° • ${state.draftShots[1].velocity}`;
+            if (hudP1Shot) hudP1Shot.textContent = `${state.draftShots[0].angle}° • ${state.draftShots[0].velocity}`;
+            if (hudP2Shot) {
+                if (state.mode !== 'versus' && pIdx === 1 && state.phase === 'CPU_THINKING') {
+                    const aTxt = state.cpuStep >= 1 ? `${state.cpuPlanned.angle}°` : '..';
+                    const vTxt = state.cpuStep >= 2 ? `${state.cpuPlanned.velocity}` : '..';
+                    hudP2Shot.textContent = `${aTxt} • ${vTxt}`;
+                } else {
+                    hudP2Shot.textContent = `${state.draftShots[1].angle}° • ${state.draftShots[1].velocity}`;
+                }
             }
 
             if (state.wind === 0) {
-                windArrowIcon.textContent = '•';
-                windHudText.textContent = 'Calm';
+                if (windArrowIcon) windArrowIcon.textContent = '•';
+                if (windHudText) windHudText.textContent = 'Calm';
             } else {
-                windArrowIcon.textContent = state.wind > 0 ? '→' : '←';
-                windHudText.textContent = `${Math.abs(state.wind)} mph`;
+                if (windArrowIcon) windArrowIcon.textContent = state.wind > 0 ? '→' : '←';
+                if (windHudText) windHudText.textContent = `${Math.abs(state.wind)} mph`;
+            }
+
+            if (ladderHudBadge) {
+                const showLadderLevel = (state.mode === 'ladder') && !state.inMenu;
+                ladderHudBadge.classList.toggle('hidden', !showLadderLevel);
+                if (showLadderLevel) {
+                    const rung = Math.max(1, Math.min(10, Number(state.ladderRung) || 1));
+                    ladderHudBadge.textContent = `RUNG ${rung}/10`;
+                }
             }
 
             const curDraft = state.draftShots[pIdx];
-            sliderAngle.value = String(curDraft.angle);
-            sliderVelocity.value = String(curDraft.velocity);
-            lblAngleVal.textContent = `${curDraft.angle}°`;
-            lblVelVal.textContent = String(curDraft.velocity);
+            if (sliderAngle) sliderAngle.value = String(curDraft.angle);
+            if (sliderVelocity) sliderVelocity.value = String(curDraft.velocity);
+            if (lblAngleVal) lblAngleVal.textContent = `${curDraft.angle}°`;
+            if (lblVelVal) lblVelVal.textContent = String(curDraft.velocity);
 
-            sliderAngle.disabled = !isHumanTurn;
-            sliderVelocity.disabled = !isHumanTurn;
-            btnThrow.disabled = !isHumanTurn;
+            if (sliderAngle) sliderAngle.disabled = !isHumanTurn;
+            if (sliderVelocity) sliderVelocity.disabled = !isHumanTurn;
+            if (btnThrow) btnThrow.disabled = !isHumanTurn;
             document.querySelectorAll('.step-btn').forEach(b => b.disabled = !isHumanTurn);
 
             if (hintSubtext) {
@@ -4040,7 +4149,14 @@
             syncCameraBadge();
         });
 
-        document.getElementById('btnMenuNewGame').addEventListener('click', startNewGameFromMenu);
+        document.getElementById('btnMenuNewGame').addEventListener('click', toggleNewGameModePicker);
+        document.getElementById('btnCancelNewGameMode').addEventListener('click', () => {
+            audio.playTick();
+            if (newGameModePicker) newGameModePicker.classList.add('hidden');
+        });
+        document.getElementById('btnStartFreePlay').addEventListener('click', () => startNewGameWithMode('free'));
+        document.getElementById('btnStartLadder').addEventListener('click', () => startNewGameWithMode('ladder'));
+        document.getElementById('btnStartVersus').addEventListener('click', () => startNewGameWithMode('versus'));
         document.getElementById('btnMenuResume').addEventListener('click', resumeGameFromMenu);
         document.getElementById('btnMenuSettings').addEventListener('click', () => openSettingsSheet());
         document.getElementById('btnReturnMenu').addEventListener('click', () => {
@@ -4061,6 +4177,9 @@
                 e.preventDefault();
                 if (settingsOpen) {
                     closeSettingsSheet();
+                } else if (state.inMenu && newGameModePicker && !newGameModePicker.classList.contains('hidden')) {
+                    audio.playTick();
+                    newGameModePicker.classList.add('hidden');
                 } else if (!state.inMenu && !victoryOpen) {
                     audio.playTick();
                     openMainMenu();
@@ -4097,11 +4216,31 @@
 
         // --- 12. SLIDE-UP SETTINGS DRAWER & VICTORY MODAL WIRING ---
         const settingsOverlay = document.getElementById('settingsOverlay');
+        const gravityLockNotice = document.getElementById('gravityLockNotice');
+
+        function isGravityLocked() {
+            return Boolean(state.matchActive);
+        }
+
+        function syncGravityLockUI() {
+            const locked = isGravityLocked();
+            if (gravityLockNotice) {
+                gravityLockNotice.classList.toggle('hidden', !locked);
+            }
+            document.querySelectorAll('#gravityChips .chip-option').forEach(btn => {
+                btn.disabled = locked;
+                btn.style.opacity = locked ? '0.45' : '';
+                btn.style.pointerEvents = locked ? 'none' : '';
+            });
+        }
+
         function openSettingsSheet() {
             audio.playTick();
             updateMenuSummary();
+            syncGravityLockUI();
             settingsOverlay.classList.remove('hidden-sheet');
         }
+
         function closeSettingsSheet() {
             audio.playTick();
             settingsOverlay.classList.add('hidden-sheet');
@@ -4145,9 +4284,58 @@
         const inputP1Name = document.getElementById('inputP1Name');
         const inputP2Name = document.getElementById('inputP2Name');
         const labelP2Name = document.getElementById('labelP2Name');
+        const labelModeSub = document.getElementById('labelModeSub');
+        const diffChipsEl = document.getElementById('diffChips');
+        const ladderProgressBadge = document.getElementById('ladderProgressBadge');
+        const settingsActiveModeBox = document.getElementById('settingsActiveModeBox');
 
         function getDefaultP2Name(mode = state.mode) {
-            return (mode === '1P') ? 'CPU Kong' : 'Player 2';
+            return (mode === 'versus') ? 'Player 2' : 'CPU Kong';
+        }
+
+        function syncLadderBadgeUI() {
+            const rung = Math.max(1, Math.min(10, Number(state.ladderRung) || 1));
+            state.ladderRung = rung;
+            if (ladderProgressBadge) {
+                ladderProgressBadge.textContent = `Rung ${rung} / 10 • Always Starts at 1`;
+            }
+        }
+
+        function syncGameModeUI() {
+            const isVersus = (state.mode === 'versus');
+            const isLadder = (state.mode === 'ladder');
+            const aiDiffContainer = document.getElementById('aiDiffContainer');
+            const btnPoints = document.getElementById('btnCyclePoints');
+
+            if (isLadder) {
+                state.targetScore = 3;
+            }
+
+            if (settingsActiveModeBox) {
+                if (isLadder) settingsActiveModeBox.textContent = '📈 Ladder (1–10)';
+                else if (isVersus) settingsActiveModeBox.textContent = '👥 Versus 2P';
+                else settingsActiveModeBox.textContent = '🎮 Free Play';
+            }
+
+            if (aiDiffContainer) {
+                aiDiffContainer.style.opacity = isVersus ? '0.45' : '1';
+            }
+            if (labelModeSub) {
+                labelModeSub.textContent = isLadder ? 'Ladder Progress' : 'CPU Difficulty';
+            }
+            if (diffChipsEl) {
+                diffChipsEl.classList.toggle('hidden', isLadder);
+            }
+            if (ladderProgressBadge) {
+                ladderProgressBadge.classList.toggle('hidden', !isLadder);
+            }
+            if (btnPoints) {
+                const displayTarget = isLadder ? 3 : state.targetScore;
+                btnPoints.textContent = isLadder ? '🏆 First to 3 (Ladder)' : `🏆 First to ${displayTarget}`;
+                btnPoints.disabled = isLadder;
+                btnPoints.style.opacity = isLadder ? '0.65' : '1';
+            }
+            syncLadderBadgeUI();
         }
 
         function sanitizePlayerName(rawValue, fallbackName) {
@@ -4169,8 +4357,8 @@
                 const saved = loadSavedNames();
                 localStorage.setItem(PLAYER_NAME_STORAGE_KEY, JSON.stringify({
                     p1Name: state.p1Name,
-                    p2Name1P: state.mode === '1P' ? state.p2Name : (saved.p2Name1P || 'CPU Kong'),
-                    p2Name2P: state.mode === '2P' ? state.p2Name : (saved.p2Name2P || 'Player 2')
+                    p2Name1P: state.mode !== 'versus' ? state.p2Name : (saved.p2Name1P || 'CPU Kong'),
+                    p2Name2P: state.mode === 'versus' ? state.p2Name : (saved.p2Name2P || 'Player 2')
                 }));
             } catch (e) {}
         }
@@ -4181,7 +4369,7 @@
             inputP2Name.value = state.p2Name;
             const defaultP2 = getDefaultP2Name(state.mode);
             inputP2Name.placeholder = defaultP2;
-            labelP2Name.textContent = (state.mode === '1P') ? 'CPU Opponent Name' : 'Player 2 Name';
+            labelP2Name.textContent = (state.mode === 'versus') ? 'Player 2 Name' : 'CPU Opponent Name';
         }
 
         function handlePlayerNameChange(slot, finalizeDefault = false) {
@@ -4233,33 +4421,6 @@
             });
         }
 
-        document.querySelectorAll('#modeChips .chip-option').forEach(btn => {
-            btn.addEventListener('click', () => {
-                audio.playTick();
-                const nextMode = btn.dataset.mode;
-                if (state.mode !== nextMode) {
-                    const saved = loadSavedNames();
-                    state.mode = nextMode;
-                    state.p2Name = (nextMode === '1P')
-                        ? sanitizePlayerName(saved.p2Name1P, 'CPU Kong')
-                        : sanitizePlayerName(saved.p2Name2P, 'Player 2');
-                    syncNameInputsFromState();
-                    document.getElementById('aiDiffContainer').style.opacity = (nextMode === '1P') ? '1' : '0.4';
-                    document.querySelectorAll('#modeChips .chip-option').forEach(b => {
-                        b.classList.toggle('selected', b.dataset.mode === nextMode);
-                    });
-                    state.scores = [0, 0];
-                    if (state.inMenu) {
-                        state.matchActive = false;
-                        generateRoundSkyline();
-                        updateMenuSummary();
-                    } else {
-                        startNewRound(0);
-                    }
-                }
-            });
-        });
-
         document.querySelectorAll('#diffChips .chip-option').forEach(btn => {
             btn.addEventListener('click', () => {
                 audio.playTick();
@@ -4273,6 +4434,10 @@
 
         document.querySelectorAll('#gravityChips .chip-option').forEach(btn => {
             btn.addEventListener('click', () => {
+                if (isGravityLocked()) {
+                    syncGravityLockUI();
+                    return;
+                }
                 audio.playTick();
                 state.gravity = parseFloat(btn.dataset.grav) || 9.8;
                 document.querySelectorAll('#gravityChips .chip-option').forEach(b => {
@@ -4305,6 +4470,7 @@
         const btnCyclePoints = document.getElementById('btnCyclePoints');
         const pointOptions = [1, 3, 5, 7];
         btnCyclePoints.addEventListener('click', () => {
+            if (state.mode === 'ladder') return;
             audio.playTick();
             const nextIdx = (pointOptions.indexOf(state.targetScore) + 1) % pointOptions.length;
             state.targetScore = pointOptions[nextIdx];
@@ -4347,6 +4513,7 @@
             audio.playTick();
             state.matchActive = false;
             generateRoundSkyline();
+            syncGravityLockUI();
             updateMenuSummary();
         });
 
@@ -4359,17 +4526,58 @@
         document.getElementById('btnResetMatch').addEventListener('click', () => {
             audio.playTick();
             state.scores = [0, 0];
+            if (state.mode === 'ladder') {
+                state.ladderRung = 1;
+                syncLadderBadgeUI();
+            }
             state.matchActive = true;
+            syncGravityLockUI();
             closeSettingsSheet();
             startNewRound(0);
         });
 
+        document.getElementById('btnEndMatch').addEventListener('click', () => {
+            audio.playTick();
+            state.matchActive = false;
+            state.phase = 'MATCH_OVER';
+            state.scores = [0, 0];
+            state.banana.active = false;
+            state.banana.trail = [];
+            state.aimDrag.active = false;
+            if (state.mode === 'ladder') {
+                state.ladderRung = 1;
+                syncLadderBadgeUI();
+            }
+            generateRoundSkyline();
+            syncGravityLockUI();
+            updateMenuSummary();
+            openMainMenu();
+        });
+
         // Victory Modal
         const victoryModal = document.getElementById('victoryModal');
+        const btnPlayAgainLabel = document.getElementById('btnPlayAgainLabel');
+        let ladderWonLastMatch = false;
+
         function showVictoryModal(winnerIdx) {
             const winName = winnerIdx === 0 ? state.p1Name : state.p2Name;
             document.getElementById('victoryTitle').textContent = `${winName.toUpperCase()} WINS!`;
             document.getElementById('victoryScoreLine').textContent = `Final Match Score: ${state.scores[0]} – ${state.scores[1]}`;
+
+            if (state.mode === 'ladder') {
+                ladderWonLastMatch = (winnerIdx === 0);
+                if (ladderWonLastMatch && state.ladderRung <= 10) {
+                    btnPlayAgainLabel.textContent = (state.ladderRung === 10)
+                        ? 'CONTINUE (RUNG 10/10)'
+                        : `CONTINUE (RUNG ${state.ladderRung}/10)`;
+                } else {
+                    btnPlayAgainLabel.textContent = 'PLAY AGAIN (RUNG 1)';
+                }
+            } else {
+                ladderWonLastMatch = false;
+                btnPlayAgainLabel.textContent = 'PLAY AGAIN';
+            }
+
             victoryModal.classList.remove('hidden');
         }
 
@@ -4378,13 +4586,24 @@
             victoryModal.classList.add('hidden');
             state.inMenu = false;
             state.matchActive = true;
+            syncGravityLockUI();
             state.scores = [0, 0];
+            if (state.mode === 'ladder' && !ladderWonLastMatch) {
+                state.ladderRung = 1;
+                syncLadderBadgeUI();
+            }
+            ladderWonLastMatch = false;
             setGameplayHUDVisible(true);
             startNewRound(0);
         });
 
         document.getElementById('btnVictoryMainMenu').addEventListener('click', () => {
             audio.playTick();
+            ladderWonLastMatch = false;
+            if (state.mode === 'ladder') {
+                state.ladderRung = 1;
+                syncLadderBadgeUI();
+            }
             state.matchActive = false;
             openMainMenu();
         });
@@ -4465,26 +4684,44 @@
         }, true);
 
         // --- 13. INITIALIZE MOBILE-FIRST ENGINE ON MAIN MENU ---
-        window.onload = function () {
-            const savedNames = loadSavedNames();
-            if (savedNames.p1Name) {
-                state.p1Name = sanitizePlayerName(savedNames.p1Name, 'Player 1');
+        function initBananaArtillery() {
+            if (window.__bananaArtilleryBooted) return;
+            window.__bananaArtilleryBooted = true;
+
+            try {
+                const savedNames = loadSavedNames();
+                if (savedNames.p1Name) {
+                    state.p1Name = sanitizePlayerName(savedNames.p1Name, 'Player 1');
+                }
+                state.p2Name = sanitizePlayerName(
+                    state.mode !== 'versus' ? savedNames.p2Name1P : savedNames.p2Name2P,
+                    getDefaultP2Name(state.mode)
+                );
+                syncNameInputsFromState();
+                syncGameModeUI();
+                syncGravityLockUI();
+                syncFullscreenButtonLabel();
+                initAtmosphericProps();
+                applyColorTemplate('skyline');
+                syncFestiveUI();
+                generateRoundSkyline();
+                openMainMenu();
+                resizeDisplayCanvas();
+                soundtrack.sync(state.themeId, state.gravity, audio.enabled);
+                requestAnimationFrame(gameLoop);
+            } catch (err) {
+                console.error('Banana Artillery init error:', err);
             }
-            state.p2Name = sanitizePlayerName(
-                state.mode === '1P' ? savedNames.p2Name1P : savedNames.p2Name2P,
-                getDefaultP2Name(state.mode)
-            );
-            syncNameInputsFromState();
-            syncFullscreenButtonLabel();
-            initAtmosphericProps();
-            applyColorTemplate('sunset');
-            syncFestiveUI();
-            generateRoundSkyline();
-            openMainMenu();
-            resizeDisplayCanvas();
-            soundtrack.sync(state.themeId, state.gravity, audio.enabled);
-            requestAnimationFrame(gameLoop);
-        };
+        }
+
+        if (document.readyState === 'complete') {
+            initBananaArtillery();
+        } else {
+            window.addEventListener('load', initBananaArtillery, { once: true });
+            document.addEventListener('DOMContentLoaded', () => {
+                setTimeout(initBananaArtillery, 50);
+            }, { once: true });
+        }
     </script>
 </body>
 </html>
