@@ -237,7 +237,6 @@
             transition: opacity 0.24s ease, transform 0.24s ease;
         }
 
-        /* Hide Gameplay HUD cleanly while on Main Menu */
         #topHudBar.hud-hidden {
             opacity: 0;
             pointer-events: none !important;
@@ -375,21 +374,24 @@
     </style>
 </head>
 <body>
-
     <div id="stageContainer">
         <!-- Full-Viewport Scalable HiDPI Game Canvas -->
         <canvas id="gameCanvas" tabindex="0" aria-label="Banana Artillery Scalable Touchscreen Canvas"></canvas>
 
         <!-- TOP FLOATING SAFE-AREA HUD BAR -->
         <header id="topHudBar" class="hud-hidden pointer-events-none absolute top-0 inset-x-0 z-20 flex items-center justify-between gap-1 sm:gap-3">
-            <!-- Player 1 Score & Angle/Power Pill -->
+            <!-- Player 1 Score, Health Bar Below Name & Angle/Power Pill -->
             <div id="hudCardP1" class="pointer-events-auto player-pill active-turn rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1">
                         <span class="w-2 h-2 rounded-full shrink-0" id="p1Dot" style="background: var(--ui-accent);"></span>
                         <span id="hudP1Name" class="display-font font-bold text-xs sm:text-sm truncate max-w-[54px] sm:max-w-[120px]">P1</span>
                     </div>
-                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate">
+                    <!-- HP Bar directly below Player 1 name (no numeric values) -->
+                    <div class="w-14 sm:w-20 h-1.5 rounded-full bg-white/15 overflow-hidden mt-0.5">
+                        <div id="hudP1HpBar" class="h-full rounded-full transition-all duration-200" style="width: 100%; background: #4ade80;"></div>
+                    </div>
+                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate mt-0.5">
                         <span id="hudP1Shot">45° • 75</span>
                     </div>
                 </div>
@@ -398,37 +400,32 @@
 
             <!-- Center Compact Wind Vector + Quick Camera, Menu & Settings Pills -->
             <div class="pointer-events-auto flex items-center gap-1 sm:gap-2 shrink-0">
-                <!-- Live Wind Pill -->
                 <div class="glass-panel rounded-full px-2 py-1.5 sm:px-3.5 flex items-center gap-1 sm:gap-1.5 text-xs font-semibold" title="Current Wind Speed & Direction">
                     <span id="windArrowIcon" class="font-bold text-sm leading-none" style="color: var(--ui-accent);">→</span>
                     <span id="windHudText" class="font-mono text-[10px] sm:text-xs whitespace-nowrap">0 mph</span>
                 </div>
 
-                <!-- Ladder Level Pill (Shown During Ladder Mode) -->
                 <div id="ladderHudBadge" class="hidden glass-panel rounded-full px-2.5 py-1.5 text-xs font-bold display-font tracking-wide whitespace-nowrap"
                      style="border-color: var(--ui-accent); color: var(--ui-accent);" title="Current Ladder Level">
                     RUNG 1/10
                 </div>
 
-                <!-- Camera Mode Toggle (Overview Fit vs Action Follow Zoom) -->
                 <button id="btnCamToggle" type="button" class="btn-touch glass-panel rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold flex items-center gap-1" title="Toggle Overview Fit vs Action Follow Zoom Camera">
                     <span>🎥</span>
                     <span id="camModeLabel" class="hidden sm:inline">Fit</span>
                 </button>
 
-                <!-- Return to Main Menu Button -->
                 <button id="btnReturnMenu" type="button" class="btn-touch glass-panel rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-bold flex items-center justify-center gap-1" title="Return to Main Menu (Esc)" aria-label="Return to Main Menu">
                     <span>☰</span>
                     <span class="hidden sm:inline">Menu</span>
                 </button>
 
-                <!-- Settings Drawer Button -->
                 <button id="btnOpenSettings" type="button" class="btn-touch glass-panel rounded-full w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-base" aria-label="Open Game Settings">
                     ⚙️
                 </button>
             </div>
 
-            <!-- Player 2 / CPU Score & Angle/Power Pill -->
+            <!-- Player 2 / CPU Score, Health Bar Below Name & Angle/Power Pill -->
             <div id="hudCardP2" class="pointer-events-auto player-pill rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <span id="hudP2Score" class="display-font font-bold text-sm sm:text-lg px-1.5 sm:px-2 py-0.5 rounded-lg bg-black/45 shrink-0" style="color: var(--ui-accent);">0</span>
                 <div class="min-w-0 text-right">
@@ -436,7 +433,11 @@
                         <span id="hudP2Name" class="display-font font-bold text-xs sm:text-sm truncate max-w-[54px] sm:max-w-[120px]">CPU</span>
                         <span class="w-2 h-2 rounded-full shrink-0 opacity-40" id="p2Dot" style="background: var(--ui-accent);"></span>
                     </div>
-                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate">
+                    <!-- HP Bar directly below Player 2 name (no numeric values) -->
+                    <div class="w-14 sm:w-20 h-1.5 rounded-full bg-white/15 overflow-hidden mt-0.5 ml-auto">
+                        <div id="hudP2HpBar" class="h-full rounded-full transition-all duration-200 ml-auto" style="width: 100%; background: #4ade80;"></div>
+                    </div>
+                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate mt-0.5">
                         <span id="hudP2Shot">-- • --</span>
                     </div>
                 </div>
@@ -454,8 +455,6 @@
         <!-- ADAPTIVE BOTTOM THUMB DECK -->
         <section id="bottomDeckWrapper" class="hud-hidden pointer-events-none absolute bottom-0 inset-x-0 z-20 flex justify-center">
             <div id="bottomDeckCard" class="pointer-events-auto glass-panel rounded-2xl p-2.5 sm:p-3.5 w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4">
-
-                <!-- Angle & Velocity Touch Sliders + Micro-Steppers -->
                 <div id="slidersCluster" class="flex-1 flex flex-col gap-2">
                     <div class="flex items-center gap-2">
                         <div class="w-16 sm:w-20 flex flex-col leading-tight shrink-0">
@@ -478,7 +477,6 @@
                     </div>
                 </div>
 
-                <!-- Primary Thumb Action Button Cluster -->
                 <div id="throwCluster" class="flex sm:flex-col items-center gap-2 sm:w-40 shrink-0">
                     <button id="btnThrow" type="button" class="btn-throw rounded-xl px-5 py-2.5 w-full text-base sm:text-lg tracking-wider flex items-center justify-center gap-1.5">
                         <span>THROW</span>
@@ -507,13 +505,11 @@
                     Banana Artillery
                 </h1>
 
-                <!-- Active Match Rules Badge -->
                 <div id="menuConfigSummary" class="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold mb-6 border"
                      style="background: rgba(0, 0, 0, 0.32); border-color: var(--ui-border); color: var(--ui-muted);">
                     🎮 Free Play (Normal) • 🌅 Skyline • 🏆 First to 3
                 </div>
 
-                <!-- Main Menu Options -->
                 <div class="flex flex-col gap-3">
                     <button id="btnMenuResume" type="button" class="hidden btn-touch rounded-2xl w-full py-3 px-4 text-base sm:text-lg playful-btn-font font-bold flex items-center justify-center gap-2"
                             style="border-color: var(--ui-accent);">
@@ -526,7 +522,6 @@
                         <span>NEW GAME</span>
                     </button>
 
-                    <!-- Mode Picker Revealed When Tapping NEW GAME -->
                     <div id="newGameModePicker" class="hidden rounded-2xl p-3 border text-left space-y-2"
                          style="background: rgba(0, 0, 0, 0.28); border-color: var(--ui-border);">
                         <div class="flex items-center justify-between px-0.5">
@@ -560,7 +555,6 @@
                 </div>
             </div>
 
-            <!-- Bottom-Center Clickable Copyright, About & Contact Pill -->
             <footer class="shrink-0 mt-2">
                 <button id="btnOpenAbout" type="button"
                         class="btn-touch min-h-[36px] px-4 py-1.5 rounded-full bg-black/45 hover:bg-black/65 border border-white/15 text-center text-xs font-semibold tracking-wider flex items-center gap-2 cursor-pointer"
@@ -578,7 +572,6 @@
             <div id="settingsSheet" class="glass-panel w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 overflow-y-auto border-t-2 sm:border-2"
                  style="background: var(--ui-surface-solid); border-color: var(--ui-accent);">
 
-                <!-- Grab Handle + Header -->
                 <div class="w-12 h-1.5 rounded-full bg-white/25 mx-auto mb-3 sm:hidden"></div>
                 <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--ui-border);">
                     <div>
@@ -916,6 +909,9 @@
         const WORLD_W = 960;
         const WORLD_H = 540;
         const SKYLINE_BOTTOM = 508;
+        const GORILLA_MAX_HP = 100;
+        const HEAD_HIT_DAMAGE = 50;
+        const BODY_LIMB_HIT_DAMAGE = 25;
 
         // --- 1. THREE LIVE COLOR TEMPLATES (SKYLINE, PEAKS, JUNGLE) ---
         const COLOR_TEMPLATES = {
@@ -1738,8 +1734,8 @@
             shockwaves: [],
 
             gorillas: [
-                { x: 140, y: 260, pose: 'IDLE', alive: true, jumpOffset: 0 },
-                { x: 820, y: 260, pose: 'IDLE', alive: true, jumpOffset: 0 }
+                { x: 140, y: 260, hp: GORILLA_MAX_HP, maxHp: GORILLA_MAX_HP, pose: 'IDLE', alive: true, jumpOffset: 0 },
+                { x: 820, y: 260, hp: GORILLA_MAX_HP, maxHp: GORILLA_MAX_HP, pose: 'IDLE', alive: true, jumpOffset: 0 }
             ],
 
             currentPlayer: 0,
@@ -2014,6 +2010,12 @@
             }
         }
 
+        function rollTurnWind() {
+            let windVal = Math.floor(Math.random() * 13) - 6;
+            if (Math.random() < 0.4) windVal += (windVal >= 0 ? 1 : -1) * (Math.floor(Math.random() * 8) + 2);
+            state.wind = windVal;
+        }
+
         function generateRoundSkyline() {
             state.buildings = [];
             state.craters = [];
@@ -2088,8 +2090,8 @@
             const b1 = state.buildings[p1Idx];
             const b2 = state.buildings[p2Idx];
 
-            state.gorillas[0] = { x: Math.round(b1.x + b1.width / 2), y: b1.y, pose: 'IDLE', alive: true, jumpOffset: 0 };
-            state.gorillas[1] = { x: Math.round(b2.x + b2.width / 2), y: b2.y, pose: 'IDLE', alive: true, jumpOffset: 0 };
+            state.gorillas[0] = { x: Math.round(b1.x + b1.width / 2), y: b1.y, hp: GORILLA_MAX_HP, maxHp: GORILLA_MAX_HP, pose: 'IDLE', alive: true, jumpOffset: 0 };
+            state.gorillas[1] = { x: Math.round(b2.x + b2.width / 2), y: b2.y, hp: GORILLA_MAX_HP, maxHp: GORILLA_MAX_HP, pose: 'IDLE', alive: true, jumpOffset: 0 };
 
             rollTurnWind();
             state.turnsSinceWindRoll = 0;
@@ -3232,7 +3234,7 @@
             });
         }
 
-        // --- 8. COLLISION, KINEMATICS & DIFFICULTY-AWARE CPU AI ---
+        // --- 8. COLLISION, ZONE HITBOX DAMAGE, KINEMATICS & CPU AI ---
         function checkTerrainAlphaSolid(px, py) {
             const ix = Math.round(px);
             const iy = Math.round(py);
@@ -3240,14 +3242,45 @@
             return terrainCtx.getImageData(ix, iy, 1, 1).data[3] > 20;
         }
 
-        function checkGorillaHit(px, py) {
+        /**
+         * Checks if a projectile hits a living gorilla's head (50 damage)
+         * or body/limbs (25 damage).
+         */
+        function checkGorillaHitZone(px, py) {
             for (let i = 0; i < 2; i++) {
                 const g = state.gorillas[i];
-                if (!g.alive) continue;
+                if (!g || !g.alive) continue;
                 if (i === state.currentPlayer && state.banana.t < 0.24) continue;
-                if (px >= g.x - 17 && px <= g.x + 17 && py >= g.y - 36 && py <= g.y) return i;
+
+                const bottomY = g.y - (g.jumpOffset || 0);
+                const bodyY = bottomY - 22;
+                const headY = bodyY - 15;
+
+                // Head hitbox -> 50 damage
+                const dxHead = (px - g.x) / 10.5;
+                const dyHead = (py - headY) / 10.0;
+                if ((dxHead * dxHead + dyHead * dyHead) <= 1.0) {
+                    return { playerIdx: i, zone: 'head', damage: HEAD_HIT_DAMAGE };
+                }
+
+                // Body & limb hitboxes -> 25 damage
+                const inTorso = (px >= g.x - 14.5 && px <= g.x + 14.5 && py >= bodyY - 9 && py <= bottomY);
+                const leftRaised = (g.pose === 'LEFT_UP' || g.pose === 'BOTH_UP');
+                const rightRaised = (g.pose === 'RIGHT_UP' || g.pose === 'BOTH_UP');
+
+                const inLeftArm = leftRaised
+                    ? (px >= g.x - 23.5 && px <= g.x - 10.5 && py >= bodyY - 31 && py <= bodyY + 2)
+                    : (px >= g.x - 23.5 && px <= g.x - 10.5 && py >= bodyY - 8 && py <= bottomY - 3);
+
+                const inRightArm = rightRaised
+                    ? (px >= g.x + 10.5 && px <= g.x + 23.5 && py >= bodyY - 31 && py <= bodyY + 2)
+                    : (px >= g.x + 10.5 && px <= g.x + 23.5 && py >= bodyY - 8 && py <= bottomY - 3);
+
+                if (inTorso || inLeftArm || inRightArm) {
+                    return { playerIdx: i, zone: 'body', damage: BODY_LIMB_HIT_DAMAGE };
+                }
             }
-            return -1;
+            return null;
         }
 
         function fireBanana(angleDeg, velocity) {
@@ -3456,21 +3489,31 @@
                         }
                     }
 
-                    const hitG = checkGorillaHit(nx, ny);
-                    if (hitG !== -1) {
-                        const gx = state.gorillas[hitG].x;
-                        const gy = state.gorillas[hitG].y - 18;
+                    const hitInfo = checkGorillaHitZone(nx, ny);
+                    if (hitInfo) {
+                        const hitG = hitInfo.playerIdx;
+                        const targetG = state.gorillas[hitG];
+                        targetG.hp = Math.max(0, (Number(targetG.hp) || GORILLA_MAX_HP) - hitInfo.damage);
+                        const isDefeated = targetG.hp <= 0;
+
+                        const gx = targetG.x;
+                        const gy = targetG.y - 18;
                         state.banana.active = false;
                         state.banana.trail = [];
 
-                        recordAndPunchCrater(gx, gy + 8, 44, 32);
-                        state.gorillas[hitG].alive = false;
-                        spawnImpactEffects(gx, gy, true);
-                        audio.playExplosion(true);
+                        recordAndPunchCrater(gx, gy + 8, isDefeated ? 44 : 24, isDefeated ? 32 : 20);
+                        spawnImpactEffects(nx, ny, isDefeated);
+                        audio.playExplosion(isDefeated);
 
-                        state.pendingOutcome = { type: 'GORILLA_HIT', defeated: hitG };
+                        if (isDefeated) {
+                            targetG.alive = false;
+                            state.pendingOutcome = { type: 'GORILLA_HIT', defeated: hitG };
+                        } else {
+                            state.pendingOutcome = { type: 'GORILLA_DAMAGED' };
+                        }
                         state.outcomeTimer = 0.72;
                         state.phase = 'EXPLOSION_WAIT';
+                        syncHUDAndControls();
                         return;
                     }
 
@@ -3841,12 +3884,6 @@
             beginTurn();
         }
 
-        function rollTurnWind() {
-            let windVal = Math.floor(Math.random() * 13) - 6;
-            if (Math.random() < 0.4) windVal += (windVal >= 0 ? 1 : -1) * (Math.floor(Math.random() * 8) + 2);
-            state.wind = windVal;
-        }
-
         function beginTurn() {
             state.aimDrag.active = false;
             if (state.mode !== 'versus' && state.currentPlayer === 1) {
@@ -3884,6 +3921,8 @@
         const hudP2Name = document.getElementById('hudP2Name');
         const hudP1Score = document.getElementById('hudP1Score');
         const hudP2Score = document.getElementById('hudP2Score');
+        const hudP1HpBar = document.getElementById('hudP1HpBar');
+        const hudP2HpBar = document.getElementById('hudP2HpBar');
         const hudP1Shot = document.getElementById('hudP1Shot');
         const hudP2Shot = document.getElementById('hudP2Shot');
         const p1Dot = document.getElementById('p1Dot');
@@ -4026,14 +4065,10 @@
             }
         }
 
-        function startNewGameFromMenu() {
-            startNewGameWithMode(state.mode);
-        }
-
         function toggleNewGameModePicker() {
             audio.playTick();
             if (!newGameModePicker) {
-                startNewGameFromMenu();
+                startNewGameWithMode(state.mode);
                 return;
             }
             newGameModePicker.classList.toggle('hidden');
@@ -4062,6 +4097,19 @@
             if (hudP2Name) hudP2Name.textContent = state.p2Name;
             if (hudP1Score) hudP1Score.textContent = String(state.scores[0]);
             if (hudP2Score) hudP2Score.textContent = String(state.scores[1]);
+
+            const p1Hp = Math.max(0, Math.min(GORILLA_MAX_HP, Number(state.gorillas[0]?.hp ?? GORILLA_MAX_HP)));
+            const p2Hp = Math.max(0, Math.min(GORILLA_MAX_HP, Number(state.gorillas[1]?.hp ?? GORILLA_MAX_HP)));
+            const getHpBarColor = (hp) => (hp > 50 ? '#4ade80' : (hp > 25 ? '#facc15' : '#ef4444'));
+
+            if (hudP1HpBar) {
+                hudP1HpBar.style.width = `${(p1Hp / GORILLA_MAX_HP) * 100}%`;
+                hudP1HpBar.style.background = getHpBarColor(p1Hp);
+            }
+            if (hudP2HpBar) {
+                hudP2HpBar.style.width = `${(p2Hp / GORILLA_MAX_HP) * 100}%`;
+                hudP2HpBar.style.background = getHpBarColor(p2Hp);
+            }
 
             if (hudCardP1) hudCardP1.classList.toggle('active-turn', pIdx === 0);
             if (hudCardP2) hudCardP2.classList.toggle('active-turn', pIdx === 1);
