@@ -1743,6 +1743,7 @@
             ],
 
             currentPlayer: 0,
+            turnsSinceWindRoll: 0,
             phase: 'INPUT',
 
             draftShots: [
@@ -2090,9 +2091,8 @@
             state.gorillas[0] = { x: Math.round(b1.x + b1.width / 2), y: b1.y, pose: 'IDLE', alive: true, jumpOffset: 0 };
             state.gorillas[1] = { x: Math.round(b2.x + b2.width / 2), y: b2.y, pose: 'IDLE', alive: true, jumpOffset: 0 };
 
-            let windVal = Math.floor(Math.random() * 13) - 6;
-            if (Math.random() < 0.4) windVal += (windVal >= 0 ? 1 : -1) * (Math.floor(Math.random() * 8) + 2);
-            state.wind = windVal;
+            rollTurnWind();
+            state.turnsSinceWindRoll = 0;
 
             state.sun.shocked = false;
             state.sun.shockSoundPlayed = false;
@@ -3830,10 +3830,21 @@
         function endTurnNextPlayer() {
             state.sun.shocked = false;
             state.sun.shockSoundPlayed = false;
+            state.turnsSinceWindRoll++;
+            if (state.turnsSinceWindRoll >= 2) {
+                rollTurnWind();
+                state.turnsSinceWindRoll = 0;
+            }
             state.currentPlayer = 1 - state.currentPlayer;
             view.manualPanOffsetX = 0;
             view.manualPanOffsetY = 0;
             beginTurn();
+        }
+
+        function rollTurnWind() {
+            let windVal = Math.floor(Math.random() * 13) - 6;
+            if (Math.random() < 0.4) windVal += (windVal >= 0 ? 1 : -1) * (Math.floor(Math.random() * 8) + 2);
+            state.wind = windVal;
         }
 
         function beginTurn() {
