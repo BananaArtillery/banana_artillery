@@ -188,6 +188,29 @@
             box-shadow: 0 0 16px var(--ui-glow);
         }
 
+        /* Google Maps Style Wind Navigation Arrow */
+        .maps-wind-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            background: rgba(8, 12, 22, 0.85);
+            border: 1.5px solid var(--ui-accent);
+            box-shadow: 0 0 12px var(--ui-glow);
+            flex-shrink: 0;
+        }
+
+        .maps-wind-arrow {
+            width: 17px;
+            height: 17px;
+            display: block;
+            color: var(--ui-accent);
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         /* Thumb-Friendly Range Sliders */
         input[type="range"].mobile-slider {
             -webkit-appearance: none;
@@ -273,10 +296,99 @@
             transform: scale(0.95) translateY(14px);
         }
 
+        /* Compact Landscape Scaling for Main Menu & New Game Mode Picker */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #mainMenuOverlay {
+                padding-top: calc(var(--sat) + 8px) !important;
+                padding-bottom: calc(var(--sab) + 8px) !important;
+                justify-content: center !important;
+                gap: 4px !important;
+            }
+            #mainMenuOverlay > div[aria-hidden="true"] {
+                display: none !important;
+            }
+            #mainMenuCard {
+                padding: 12px 16px !important;
+                max-width: 28rem !important;
+                max-height: calc(100dvh - 54px) !important;
+                border-radius: 20px !important;
+            }
+            #menuHeroEmoji {
+                width: 38px !important;
+                height: 38px !important;
+                font-size: 1.35rem !important;
+                margin-bottom: 6px !important;
+                border-radius: 12px !important;
+            }
+            #mainMenuCard .playful-title {
+                font-size: 1.65rem !important;
+                line-height: 1.02 !important;
+                margin-bottom: 8px !important;
+            }
+            #menuConfigSummary {
+                font-size: 10px !important;
+                padding: 4px 10px !important;
+                margin-bottom: 8px !important;
+                gap: 4px !important;
+            }
+            #mainMenuCard .flex.flex-col.gap-3 {
+                gap: 6px !important;
+            }
+            #btnMenuResume,
+            #btnMenuSettings {
+                padding-top: 7px !important;
+                padding-bottom: 7px !important;
+                font-size: 0.875rem !important;
+                border-radius: 14px !important;
+            }
+            #btnMenuNewGame {
+                padding-top: 8px !important;
+                padding-bottom: 8px !important;
+                font-size: 0.95rem !important;
+                border-radius: 14px !important;
+            }
+            #newGameModePicker {
+                padding: 8px !important;
+                border-radius: 14px !important;
+            }
+            #newGameModePicker > .space-y-2 > * + *,
+            #newGameModePicker.space-y-2 > * + * {
+                margin-top: 6px !important;
+            }
+            #newGameModePicker .grid.grid-cols-3 button {
+                padding-top: 6px !important;
+                padding-bottom: 6px !important;
+                min-height: 36px !important;
+                font-size: 11px !important;
+                border-radius: 10px !important;
+            }
+            #mainMenuOverlay footer {
+                margin-top: 2px !important;
+            }
+            #btnOpenAbout {
+                min-height: 28px !important;
+                padding: 3px 12px !important;
+                font-size: 11px !important;
+            }
+        }
+
         /* Landscape Mobile Low-Profile Split Corner HUD */
         @media (orientation: landscape) and (max-height: 520px) {
             #topHudBar {
                 padding-top: calc(var(--sat) + 4px);
+            }
+            .maps-wind-badge {
+                width: 22px;
+                height: 22px;
+            }
+            .maps-wind-arrow {
+                width: 14px;
+                height: 14px;
+            }
+            #bottomDeckWrapper {
+                padding-bottom: calc(var(--sab) + 4px) !important;
+                padding-left: calc(var(--sal) + 6px) !important;
+                padding-right: calc(var(--sar) + 6px) !important;
             }
             #bottomDeckCard {
                 background: transparent !important;
@@ -290,7 +402,7 @@
                 flex-direction: row !important;
                 align-items: flex-end !important;
                 justify-content: space-between !important;
-                gap: 12px !important;
+                gap: 8px !important;
                 pointer-events: none;
             }
             #slidersCluster {
@@ -299,10 +411,41 @@
                 backdrop-filter: blur(12px);
                 -webkit-backdrop-filter: blur(12px);
                 border: 1px solid var(--ui-border);
-                border-radius: 16px;
-                padding: 6px 10px;
-                width: min(370px, 60vw);
+                border-radius: 12px;
+                padding: 4px 8px;
+                width: fit-content;
+                max-width: 52vw;
+                flex: 0 0 auto;
+                gap: 2px !important;
+            }
+            #slidersCluster > div {
                 gap: 4px !important;
+            }
+            #slidersCluster > div > div.w-16 {
+                width: 42px !important;
+                flex-direction: row !important;
+                align-items: baseline !important;
+                gap: 2px !important;
+            }
+            #slidersCluster > div > div.w-16 span:first-child {
+                font-size: 8px !important;
+            }
+            #lblAngleVal,
+            #lblVelVal {
+                font-size: 11px !important;
+            }
+            #slidersCluster input[type="range"].mobile-slider {
+                flex: 0 0 auto !important;
+                width: 106px !important;
+                height: 5px !important;
+            }
+            #slidersCluster input[type="range"].mobile-slider::-webkit-slider-thumb {
+                width: 14px !important;
+                height: 14px !important;
+            }
+            #slidersCluster input[type="range"].mobile-slider::-moz-range-thumb {
+                width: 14px !important;
+                height: 14px !important;
             }
             #throwCluster {
                 pointer-events: auto;
@@ -310,21 +453,28 @@
                 backdrop-filter: blur(12px);
                 -webkit-backdrop-filter: blur(12px);
                 border: 1px solid var(--ui-border);
-                border-radius: 16px;
-                padding: 6px;
+                border-radius: 12px;
+                padding: 4px;
                 width: auto !important;
                 display: flex;
                 flex-direction: column;
-                gap: 6px;
+                gap: 4px;
             }
             .btn-touch {
-                min-height: 36px;
-                min-width: 36px;
+                min-height: 28px;
+                min-width: 28px;
+            }
+            #slidersCluster .step-btn {
+                min-height: 24px !important;
+                min-width: 24px !important;
+                font-size: 13px !important;
+                border-radius: 8px !important;
             }
             .btn-throw {
-                min-height: 44px;
-                padding-left: 18px;
-                padding-right: 18px;
+                min-height: 36px;
+                padding: 4px 12px;
+                font-size: 12px !important;
+                border-radius: 10px !important;
             }
             .landscape-compact-hide {
                 display: none !important;
@@ -381,63 +531,64 @@
         <!-- TOP FLOATING SAFE-AREA HUD BAR -->
         <header id="topHudBar" class="hud-hidden pointer-events-none absolute top-0 inset-x-0 z-20 flex items-center justify-between gap-1 sm:gap-3">
             <!-- Player 1 Score, Health Bar Below Name & Angle/Power Pill -->
-            <div id="hudCardP1" class="pointer-events-auto player-pill active-turn rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1">
-                        <span class="w-2 h-2 rounded-full shrink-0" id="p1Dot" style="background: var(--ui-accent);"></span>
-                        <span id="hudP1Name" class="display-font font-bold text-xs sm:text-sm truncate max-w-[54px] sm:max-w-[120px]">P1</span>
+            <div id="hudCardP1" class="pointer-events-auto player-pill active-turn flex-1 min-w-0 max-w-[144px] sm:max-w-none sm:flex-initial rounded-2xl px-1.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1 sm:gap-2">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1 min-w-0">
+                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0" id="p1Dot" style="background: var(--ui-accent);"></span>
+                        <span id="hudP1Name" class="display-font font-bold text-[11px] sm:text-sm truncate">P1</span>
                     </div>
                     <!-- HP Bar directly below Player 1 name (no numeric values) -->
-                    <div class="w-14 sm:w-20 h-1.5 rounded-full bg-white/15 overflow-hidden mt-0.5">
+                    <div class="w-full max-w-[54px] sm:max-w-[80px] sm:w-20 h-1.5 rounded-full bg-white/15 overflow-hidden mt-0.5">
                         <div id="hudP1HpBar" class="h-full rounded-full transition-all duration-200" style="width: 100%; background: #4ade80;"></div>
                     </div>
-                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate mt-0.5">
+                    <div class="text-[9px] sm:text-xs font-mono opacity-85 truncate mt-0.5">
                         <span id="hudP1Shot">45° • 75</span>
                     </div>
                 </div>
-                <span id="hudP1Score" class="display-font font-bold text-sm sm:text-lg px-1.5 sm:px-2 py-0.5 rounded-lg bg-black/45 shrink-0" style="color: var(--ui-accent);">0</span>
+                <span id="hudP1Score" class="display-font font-bold text-xs sm:text-lg px-1.5 sm:px-2 py-0.5 rounded-lg bg-black/45 shrink-0" style="color: var(--ui-accent);">0</span>
             </div>
 
-            <!-- Center Compact Wind Vector + Quick Camera, Menu & Settings Pills -->
+            <!-- Center Compact Wind Vector + Quick Camera & Menu Pills -->
             <div class="pointer-events-auto flex items-center gap-1 sm:gap-2 shrink-0">
-                <div class="glass-panel rounded-full px-2 py-1.5 sm:px-3.5 flex items-center gap-1 sm:gap-1.5 text-xs font-semibold" title="Current Wind Speed & Direction">
-                    <span id="windArrowIcon" class="font-bold text-sm leading-none" style="color: var(--ui-accent);">→</span>
+                <div id="windHudPill" class="glass-panel rounded-full px-1.5 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-1 sm:gap-1.5 text-xs font-bold"
+                     style="border-color: var(--ui-accent);" title="Current Wind Speed & Direction">
+                    <span id="windArrowBadge" class="maps-wind-badge" aria-hidden="true">
+                        <svg id="windArrowSvg" class="maps-wind-arrow" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.2L20.4 20.6c.35.76-.43 1.56-1.2 1.2L12 18.45 4.8 21.8c-.77.36-1.55-.44-1.2-1.2L12 2.2z"/>
+                        </svg>
+                    </span>
                     <span id="windHudText" class="font-mono text-[10px] sm:text-xs whitespace-nowrap">0 mph</span>
                 </div>
 
-                <div id="ladderHudBadge" class="hidden glass-panel rounded-full px-2.5 py-1.5 text-xs font-bold display-font tracking-wide whitespace-nowrap"
+                <div id="ladderHudBadge" class="hidden glass-panel rounded-full px-2 py-1 sm:px-2.5 sm:py-1.5 text-[10px] sm:text-xs font-bold display-font tracking-wide whitespace-nowrap"
                      style="border-color: var(--ui-accent); color: var(--ui-accent);" title="Current Ladder Level">
                     RUNG 1/10
                 </div>
 
-                <button id="btnCamToggle" type="button" class="btn-touch glass-panel rounded-full px-2.5 sm:px-3 py-1.5 text-xs font-bold flex items-center gap-1" title="Toggle Overview Fit vs Action Follow Zoom Camera">
+                <button id="btnCamToggle" type="button" class="btn-touch glass-panel rounded-full px-2 sm:px-3 py-1 sm:py-1.5 min-w-0 min-h-0 h-8 sm:h-auto text-xs font-bold flex items-center justify-center gap-1" title="Toggle Overview Fit vs Action Follow Zoom Camera">
                     <span>🎥</span>
                     <span id="camModeLabel" class="hidden sm:inline">Fit</span>
                 </button>
 
-                <button id="btnReturnMenu" type="button" class="btn-touch glass-panel rounded-full px-2.5 sm:px-3.5 py-1.5 text-xs font-bold flex items-center justify-center gap-1" title="Return to Main Menu (Esc)" aria-label="Return to Main Menu">
+                <button id="btnReturnMenu" type="button" class="btn-touch glass-panel rounded-full px-2 sm:px-3.5 py-1 sm:py-1.5 min-w-0 min-h-0 h-8 sm:h-auto text-xs font-bold flex items-center justify-center gap-1" title="Return to Main Menu (Esc)" aria-label="Return to Main Menu">
                     <span>☰</span>
                     <span class="hidden sm:inline">Menu</span>
-                </button>
-
-                <button id="btnOpenSettings" type="button" class="btn-touch glass-panel rounded-full w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-base" aria-label="Open Game Settings">
-                    ⚙️
                 </button>
             </div>
 
             <!-- Player 2 / CPU Score, Health Bar Below Name & Angle/Power Pill -->
-            <div id="hudCardP2" class="pointer-events-auto player-pill rounded-2xl px-2 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <span id="hudP2Score" class="display-font font-bold text-sm sm:text-lg px-1.5 sm:px-2 py-0.5 rounded-lg bg-black/45 shrink-0" style="color: var(--ui-accent);">0</span>
-                <div class="min-w-0 text-right">
-                    <div class="flex items-center justify-end gap-1">
-                        <span id="hudP2Name" class="display-font font-bold text-xs sm:text-sm truncate max-w-[54px] sm:max-w-[120px]">CPU</span>
-                        <span class="w-2 h-2 rounded-full shrink-0 opacity-40" id="p2Dot" style="background: var(--ui-accent);"></span>
+            <div id="hudCardP2" class="pointer-events-auto player-pill flex-1 min-w-0 max-w-[144px] sm:max-w-none sm:flex-initial rounded-2xl px-1.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center justify-end gap-1 sm:gap-2">
+                <span id="hudP2Score" class="display-font font-bold text-xs sm:text-lg px-1.5 sm:px-2 py-0.5 rounded-lg bg-black/45 shrink-0" style="color: var(--ui-accent);">0</span>
+                <div class="min-w-0 flex-1 text-right">
+                    <div class="flex items-center justify-end gap-1 min-w-0">
+                        <span id="hudP2Name" class="display-font font-bold text-[11px] sm:text-sm truncate">CPU</span>
+                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 opacity-40" id="p2Dot" style="background: var(--ui-accent);"></span>
                     </div>
                     <!-- HP Bar directly below Player 2 name (no numeric values) -->
-                    <div class="w-14 sm:w-20 h-1.5 rounded-full bg-white/15 overflow-hidden mt-0.5 ml-auto">
+                    <div class="w-full max-w-[54px] sm:max-w-[80px] sm:w-20 h-1.5 rounded-full bg-white/15 overflow-hidden mt-0.5 ml-auto">
                         <div id="hudP2HpBar" class="h-full rounded-full transition-all duration-200 ml-auto" style="width: 100%; background: #4ade80;"></div>
                     </div>
-                    <div class="text-[10px] sm:text-xs font-mono opacity-85 truncate mt-0.5">
+                    <div class="text-[9px] sm:text-xs font-mono opacity-85 truncate mt-0.5">
                         <span id="hudP2Shot">-- • --</span>
                     </div>
                 </div>
@@ -598,10 +749,10 @@
                         </button>
                     </div>
 
-                    <!-- 2. Three Live Color Templates -->
+                    <!-- 2. Scenes -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color: var(--ui-muted);">
-                            Live Color Template
+                            Scenes
                         </label>
                         <div id="themeChips" class="grid grid-cols-3 gap-2">
                             <button type="button" data-theme="skyline" class="chip-option selected rounded-xl px-3 py-2.5 text-xs font-semibold text-left flex items-center gap-2">
@@ -698,7 +849,7 @@
                     </div>
 
                     <!-- 6. Quick Feature Toggles -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                         <button id="btnToggleAimArc" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
                             Aim Arc: ON
                         </button>
@@ -708,9 +859,6 @@
                         <button id="btnCyclePoints" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
                             🏆 First to 3
                         </button>
-                        <button id="btnFullscreen" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs font-semibold">
-                            ⛶ Fullscreen
-                        </button>
                     </div>
                 </div>
 
@@ -719,9 +867,6 @@
                     <div class="flex flex-wrap gap-1.5 sm:gap-2">
                         <button id="btnSettingsMainMenu" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold" style="border-color: var(--ui-accent);">
                             🏠 Menu
-                        </button>
-                        <button id="btnNewCity" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold">
-                            🏙️ New Terrain
                         </button>
                         <button id="btnResetMatch" type="button" class="btn-touch rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold">
                             ↻ Reset
@@ -786,7 +931,7 @@
                             <h2 class="display-font font-bold text-lg sm:text-xl tracking-wide truncate" style="color: var(--ui-accent);">
                                 BANANA ARTILLERY
                             </h2>
-                            <p class="text-xs opacity-75">Version 1.1.3 &bull; &copy; 2026 Deon Harris</p>
+                            <p class="text-xs opacity-75">Version 1.1 &bull; &copy; 2026 Deon Harris</p>
                         </div>
                     </div>
                     <button id="btnCloseAbout" type="button" class="btn-touch rounded-full w-10 h-10 flex items-center justify-center font-bold text-base shrink-0" aria-label="Close About Window">
@@ -850,33 +995,54 @@
     </div>
 
     <script>
+        /**
+         * Renders the game menu's banana icon with a soft drop shadow over a blue background
+         * and returns a PNG data URL for home-screen / manifest / icon usage.
+         */
+        function renderMenuBananaIconDataUrl(size = 192, glyph = '🍌') {
+            const safeSize = Math.max(64, Number(size) || 192);
+            const scale = safeSize / 192;
+            const iconCanvas = document.createElement('canvas');
+            iconCanvas.width = safeSize;
+            iconCanvas.height = safeSize;
+            const ictx = iconCanvas.getContext('2d');
+
+            ictx.save();
+            ictx.scale(scale, scale);
+
+            // Blue background gradient
+            const bgGrad = ictx.createLinearGradient(0, 0, 0, 192);
+            bgGrad.addColorStop(0.0, '#60a5fa');
+            bgGrad.addColorStop(0.55, '#3b82f6');
+            bgGrad.addColorStop(1.0, '#1d4ed8');
+            ictx.fillStyle = bgGrad;
+            ictx.fillRect(0, 0, 192, 192);
+
+            // Game menu banana emoji with a soft drop shadow
+            ictx.save();
+            ictx.textAlign = 'center';
+            ictx.textBaseline = 'middle';
+            ictx.font = '106px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+            ictx.shadowColor = 'rgba(15, 23, 42, 0.42)';
+            ictx.shadowBlur = 14;
+            ictx.shadowOffsetX = 0;
+            ictx.shadowOffsetY = 8;
+            ictx.fillText(glyph || '🍌', 96, 102);
+            ictx.restore();
+
+            ictx.restore();
+            return iconCanvas.toDataURL('image/png');
+        }
+
         // --- 0. DYNAMIC PWA ICON & INLINE MANIFEST FOR iOS / ANDROID HOME SCREEN ---
         (function injectMobilePWAAssets() {
             try {
-                const iconCanvas = document.createElement('canvas');
-                iconCanvas.width = 192;
-                iconCanvas.height = 192;
-                const ictx = iconCanvas.getContext('2d');
-
-                const g = ictx.createLinearGradient(0, 0, 0, 192);
-                g.addColorStop(0, '#171238');
-                g.addColorStop(0.55, '#9c3d54');
-                g.addColorStop(1, '#f59e0b');
-                ictx.fillStyle = g;
-                ictx.fillRect(0, 0, 192, 192);
-
-                ictx.fillStyle = '#1e1633';
-                ictx.fillRect(14, 96, 42, 96);
-                ictx.fillRect(62, 72, 54, 120);
-                ictx.fillRect(122, 86, 56, 106);
-
-                ictx.fillStyle = '#fde047';
-                ictx.beginPath();
-                ictx.arc(96, 76, 36, -Math.PI * 0.15, Math.PI * 0.85, false);
-                ictx.quadraticCurveTo(96, 84, 96 + 36 * Math.cos(-Math.PI * 0.15), 76 + 36 * Math.sin(-Math.PI * 0.15));
-                ictx.fill();
-
-                const iconDataUrl = iconCanvas.toDataURL('image/png');
+                // Render the game menu's banana icon with a drop shadow on a blue background
+                const menuEmojiEl = document.getElementById('menuHeroEmoji');
+                const menuGlyph = (menuEmojiEl && menuEmojiEl.textContent && menuEmojiEl.textContent.trim() !== '🎅')
+                    ? menuEmojiEl.textContent.trim()
+                    : '🍌';
+                const iconDataUrl = renderMenuBananaIconDataUrl(192, menuGlyph);
 
                 const appleTouch = document.createElement('link');
                 appleTouch.rel = 'apple-touch-icon';
@@ -1899,9 +2065,10 @@
                 view.camY = view.targetCamY;
             }
 
-            const topVisibleWorldY = screenToWorld(view.cssW * 0.5, view.topSafeH + 44).y;
+            const minSafeSunWorldY = screenToWorld(view.cssW * 0.5, view.topSafeH + 46).y;
+            const topVisibleWorldY = screenToWorld(view.cssW * 0.5, view.topSafeH + 54).y;
             view.sunWorldX = WORLD_W * 0.5;
-            view.sunWorldY = Math.min(62, Math.max(-260, Math.max(topVisibleWorldY, -140)));
+            view.sunWorldY = Math.min(82, Math.max(-250, Math.max(minSafeSunWorldY, topVisibleWorldY)));
         }
 
         function worldToScreen(wx, wy) {
@@ -3154,10 +3321,6 @@
             }
         }
 
-        /**
-         * Spawns a brief floating damage popup (e.g. "-25" or "-50 HEAD!")
-         * at the hit location so hits feel snappy and readable.
-         */
         function spawnDamagePopup(x, y, damage, zone) {
             const isHeadshot = zone === 'head';
             state.damagePopups.push({
@@ -3180,7 +3343,6 @@
                 if (sw.alpha <= 0.02) state.shockwaves.splice(i, 1);
             }
 
-            // Update floating hit damage popups
             for (let i = state.damagePopups.length - 1; i >= 0; i--) {
                 const pop = state.damagePopups[i];
                 pop.y += pop.vy * dt;
@@ -3261,7 +3423,6 @@
                 ctx.restore();
             });
 
-            // Draw floating hit damage popups in world space
             state.damagePopups.forEach(pop => {
                 const alpha = Math.max(0, Math.min(1, pop.life / (pop.maxLife * 0.45)));
                 ctx.save();
@@ -3286,10 +3447,6 @@
             return terrainCtx.getImageData(ix, iy, 1, 1).data[3] > 20;
         }
 
-        /**
-         * Checks if a projectile hits a living gorilla's head (50 damage)
-         * or body/limbs (25 damage).
-         */
         function checkGorillaHitZone(px, py) {
             for (let i = 0; i < 2; i++) {
                 const g = state.gorillas[i];
@@ -3300,14 +3457,12 @@
                 const bodyY = bottomY - 22;
                 const headY = bodyY - 15;
 
-                // Head hitbox -> 50 damage
                 const dxHead = (px - g.x) / 10.5;
                 const dyHead = (py - headY) / 10.0;
                 if ((dxHead * dxHead + dyHead * dyHead) <= 1.0) {
                     return { playerIdx: i, zone: 'head', damage: HEAD_HIT_DAMAGE };
                 }
 
-                // Body & limb hitboxes -> 25 damage
                 const inTorso = (px >= g.x - 14.5 && px <= g.x + 14.5 && py >= bodyY - 9 && py <= bottomY);
                 const leftRaised = (g.pose === 'LEFT_UP' || g.pose === 'BOTH_UP');
                 const rightRaised = (g.pose === 'RIGHT_UP' || g.pose === 'BOTH_UP');
@@ -3974,7 +4129,8 @@
         const p2Dot = document.getElementById('p2Dot');
         const hudCardP1 = document.getElementById('hudCardP1');
         const hudCardP2 = document.getElementById('hudCardP2');
-        const windArrowIcon = document.getElementById('windArrowIcon');
+        const windArrowBadge = document.getElementById('windArrowBadge');
+        const windArrowSvg = document.getElementById('windArrowSvg');
         const windHudText = document.getElementById('windHudText');
         const ladderHudBadge = document.getElementById('ladderHudBadge');
         const sliderAngle = document.getElementById('sliderAngle');
@@ -4031,8 +4187,9 @@
 
             const footerInGame = document.getElementById('settingsFooterInGame');
             const footerMenu = document.getElementById('settingsFooterMenu');
-            if (footerInGame) footerInGame.classList.toggle('hidden', state.inMenu);
-            if (footerMenu) footerMenu.classList.toggle('hidden', !state.inMenu);
+            const showMatchFooter = state.matchActive && state.phase !== 'MATCH_OVER';
+            if (footerInGame) footerInGame.classList.toggle('hidden', !showMatchFooter);
+            if (footerMenu) footerMenu.classList.toggle('hidden', showMatchFooter);
         }
 
         function setGameplayHUDVisible(visible) {
@@ -4173,11 +4330,15 @@
             }
 
             if (state.wind === 0) {
-                if (windArrowIcon) windArrowIcon.textContent = '•';
+                if (windArrowBadge) windArrowBadge.style.opacity = '0.45';
+                if (windArrowSvg) windArrowSvg.style.transform = 'rotate(0deg) scale(0.75)';
                 if (windHudText) windHudText.textContent = 'Calm';
             } else {
-                if (windArrowIcon) windArrowIcon.textContent = state.wind > 0 ? '→' : '←';
-                if (windHudText) windHudText.textContent = `${Math.abs(state.wind)} mph`;
+                const deg = state.wind > 0 ? 90 : -90;
+                const dirWord = state.wind > 0 ? 'E' : 'W';
+                if (windArrowBadge) windArrowBadge.style.opacity = '1';
+                if (windArrowSvg) windArrowSvg.style.transform = `rotate(${deg}deg)`;
+                if (windHudText) windHudText.textContent = `${Math.abs(state.wind)} mph ${dirWord}`;
             }
 
             if (ladderHudBadge) {
@@ -4351,7 +4512,6 @@
             updateMenuSummary();
         }
 
-        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsSheet);
         document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsSheet);
         document.getElementById('btnResumeGame').addEventListener('click', closeSettingsSheet);
         document.getElementById('btnDoneToMenu').addEventListener('click', closeSettingsSheet);
@@ -4582,32 +4742,6 @@
             updateMenuSummary();
         });
 
-        const btnFullscreen = document.getElementById('btnFullscreen');
-        function syncFullscreenButtonLabel() {
-            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-            btnFullscreen.textContent = isFs ? '⛶ Exit Full' : '⛶ Fullscreen';
-        }
-        btnFullscreen.addEventListener('click', () => {
-            audio.playTick();
-            const docEl = document.documentElement;
-            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-            if (!isFs) {
-                if (docEl.requestFullscreen) {
-                    docEl.requestFullscreen().catch(() => {});
-                } else if (docEl.webkitRequestFullscreen) {
-                    docEl.webkitRequestFullscreen();
-                }
-            } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen().catch(() => {});
-                } else if (document.webkitExitFullscreen) {
-                    document.webkitExitFullscreen();
-                }
-            }
-        });
-        document.addEventListener('fullscreenchange', syncFullscreenButtonLabel);
-        document.addEventListener('webkitfullscreenchange', syncFullscreenButtonLabel);
-
         document.getElementById('btnSettingsMainMenu').addEventListener('click', () => {
             audio.playTick();
             openMainMenu();
@@ -4619,12 +4753,6 @@
             generateRoundSkyline();
             syncGravityLockUI();
             updateMenuSummary();
-        });
-
-        document.getElementById('btnNewCity').addEventListener('click', () => {
-            audio.playTick();
-            closeSettingsSheet();
-            startNewRound(state.currentPlayer);
         });
 
         document.getElementById('btnResetMatch').addEventListener('click', () => {
@@ -4804,7 +4932,6 @@
                 syncNameInputsFromState();
                 syncGameModeUI();
                 syncGravityLockUI();
-                syncFullscreenButtonLabel();
                 initAtmosphericProps();
                 applyColorTemplate('skyline');
                 syncFestiveUI();
