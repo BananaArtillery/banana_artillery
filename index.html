@@ -422,7 +422,8 @@
                 gap: 4px !important;
             }
             #slidersCluster > div > div.w-16 {
-                width: 56px !important;
+                width: 64px !important;
+                min-width: 64px !important;
                 flex-direction: row !important;
                 align-items: baseline !important;
                 justify-content: space-between !important;
@@ -432,6 +433,7 @@
             #slidersCluster > div > div.w-16 span:first-child {
                 font-size: 8px !important;
                 flex-shrink: 0 !important;
+                white-space: nowrap !important;
             }
             #lblAngleVal,
             #lblVelVal {
@@ -441,8 +443,9 @@
                 flex-shrink: 0 !important;
             }
             #slidersCluster input[type="range"].mobile-slider {
-                flex: 0 0 auto !important;
-                width: 96px !important;
+                flex: 1 1 auto !important;
+                min-width: 52px !important;
+                max-width: 96px !important;
                 height: 5px !important;
             }
             #slidersCluster input[type="range"].mobile-slider::-webkit-slider-thumb {
