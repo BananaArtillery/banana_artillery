@@ -931,7 +931,7 @@
                             <h2 class="display-font font-bold text-lg sm:text-xl tracking-wide truncate" style="color: var(--ui-accent);">
                                 BANANA ARTILLERY
                             </h2>
-                            <p class="text-xs opacity-75">Version 1.1 &bull; &copy; 2026 Deon Harris</p>
+                            <p class="text-xs opacity-75">Version 1.5 &bull; &copy; 2026 Deon Harris</p>
                         </div>
                     </div>
                     <button id="btnCloseAbout" type="button" class="btn-touch rounded-full w-10 h-10 flex items-center justify-center font-bold text-base shrink-0" aria-label="Close About Window">
@@ -1037,12 +1037,9 @@
         // --- 0. DYNAMIC PWA ICON & INLINE MANIFEST FOR iOS / ANDROID HOME SCREEN ---
         (function injectMobilePWAAssets() {
             try {
-                // Render the game menu's banana icon with a drop shadow on a blue background
-                const menuEmojiEl = document.getElementById('menuHeroEmoji');
-                const menuGlyph = (menuEmojiEl && menuEmojiEl.textContent && menuEmojiEl.textContent.trim() !== '🎅')
-                    ? menuEmojiEl.textContent.trim()
-                    : '🍌';
-                const iconDataUrl = renderMenuBananaIconDataUrl(192, menuGlyph);
+                // Render only the app/home-screen icon (blue background + shadowed banana emoji)
+                // without altering the in-game menu hero emoji element
+                const iconDataUrl = renderMenuBananaIconDataUrl(192, '🍌');
 
                 const appleTouch = document.createElement('link');
                 appleTouch.rel = 'apple-touch-icon';
@@ -1490,8 +1487,50 @@
 
         const audio = new MobileAudioEngine();
 
+        function isCapacitorAppEnvironment() {
+            try {
+                return Boolean(
+                    window.Capacitor ||
+                    window.cordova ||
+                    (window.location && window.location.protocol === 'capacitor:')
+                );
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function startAppAudioAutomatically() {
+            try {
+                audio.unlock();
+                if (audio.ctx) {
+                    audio.ctx.onstatechange = () => {
+                        if (audio.ctx && audio.ctx.state === 'running' && audio.enabled) {
+                            soundtrack.sync(state.themeId, state.gravity, audio.enabled);
+                        }
+                    };
+                }
+                if (audio.enabled) {
+                    soundtrack.sync(state.themeId, state.gravity, audio.enabled);
+                }
+            } catch (e) {}
+        }
+
         ['pointerdown', 'touchstart', 'keydown'].forEach(evt => {
-            window.addEventListener(evt, () => audio.unlock(), { passive: true, once: false });
+            window.addEventListener(evt, () => {
+                startAppAudioAutomatically();
+            }, { passive: true, once: false });
+        });
+
+        window.addEventListener('focus', () => {
+            if (isCapacitorAppEnvironment()) {
+                startAppAudioAutomatically();
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && isCapacitorAppEnvironment()) {
+                startAppAudioAutomatically();
+            }
         });
 
         // --- 2b. HYBRID SOUNDTRACK (256-STEP SCENE TRACKS + GRAVITY SHIFTS) ---
@@ -1797,6 +1836,14 @@
                 this.activeGravKey = gravShift.id;
 
                 if (!this.audio.ctx || this.audio.ctx.state !== 'running') {
+                    // On Capacitor/app builds, attempt an immediate resume so playback starts automatically
+                    if (isCapacitorAppEnvironment() && this.audio.ctx && this.audio.ctx.state === 'suspended') {
+                        this.audio.ctx.resume().then(() => {
+                            if (this.audio.enabled && this.audio.ctx && this.audio.ctx.state === 'running') {
+                                this.sync(this.activeSceneId, state.gravity, this.audio.enabled);
+                            }
+                        }).catch(() => {});
+                    }
                     return;
                 }
 
@@ -4938,7 +4985,10 @@
                 generateRoundSkyline();
                 openMainMenu();
                 resizeDisplayCanvas();
-                soundtrack.sync(state.themeId, state.gravity, audio.enabled);
+                startAppAudioAutomatically();
+                if (isCapacitorAppEnvironment()) {
+                    setTimeout(() => startAppAudioAutomatically(), 150);
+                }
                 requestAnimationFrame(gameLoop);
             } catch (err) {
                 console.error('Banana Artillery init error:', err);
