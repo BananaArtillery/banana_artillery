@@ -422,21 +422,27 @@
                 gap: 4px !important;
             }
             #slidersCluster > div > div.w-16 {
-                width: 42px !important;
+                width: 56px !important;
                 flex-direction: row !important;
                 align-items: baseline !important;
-                gap: 2px !important;
+                justify-content: space-between !important;
+                gap: 4px !important;
+                flex-shrink: 0 !important;
             }
             #slidersCluster > div > div.w-16 span:first-child {
                 font-size: 8px !important;
+                flex-shrink: 0 !important;
             }
             #lblAngleVal,
             #lblVelVal {
                 font-size: 11px !important;
+                white-space: nowrap !important;
+                font-variant-numeric: tabular-nums;
+                flex-shrink: 0 !important;
             }
             #slidersCluster input[type="range"].mobile-slider {
                 flex: 0 0 auto !important;
-                width: 106px !important;
+                width: 96px !important;
                 height: 5px !important;
             }
             #slidersCluster input[type="range"].mobile-slider::-webkit-slider-thumb {
